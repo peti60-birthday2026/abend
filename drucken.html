@@ -361,9 +361,9 @@ Zauberwürfel`;
       </div>
       ${wifi ? `<div class="wifi">📶 WLAN: <b>${esc(wifi)}</b>${pass ? ' · Passwort: <b>' + esc(pass) + '</b>' : ''}</div>` : ''}
     </div>`);
-    const okW = Core.qr($('qrWish'), '../playlist.html', 400);
+    const okW = Core.qr($('qrWish'), '../wunschliste/playlist.html', 400);
     const okP = Core.qr($('qrPlay'), 'mitspielen.html', 400);
-    $('uWish').textContent = okW ? new URL('../playlist.html', location.href).href : '(QR-Code erscheint, wenn die Seite online geöffnet ist)';
+    $('uWish').textContent = okW ? new URL('../wunschliste/playlist.html', location.href).href : '(QR-Code erscheint, wenn die Seite online geöffnet ist)';
     $('uPlay').textContent = okP ? new URL('mitspielen.html', location.href).href : '(QR-Code erscheint, wenn die Seite online geöffnet ist)';
   }
 
