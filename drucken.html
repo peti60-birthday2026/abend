@@ -70,6 +70,8 @@
   .qrs .qr{ display:flex; justify-content:center; }
   .qrs .qr img, .qrs .qr canvas{ width:62mm !important; height:62mm !important; }
   .qrs .u{ font-size:8pt; color:#666; word-break:break-all; margin-top:3mm; }
+  .qrs .code{ font-size:16pt; margin-top:3mm; }
+  .qrs .code b{ font-family:'Bebas Neue', sans-serif; font-size:26pt; letter-spacing:2pt; color:#e0245e; }
   .wifi{ font-size:14pt; border:2px dashed #b9b9c6; border-radius:4mm; padding:5mm; }
 
   @page{ size:A4; margin:0; }
@@ -116,6 +118,7 @@
       <h2>📌 QR-Aushang</h2>
       <p class="hint">Zum Aufhängen oder für die Tische: Songwunsch und Mitspielen auf einen Blick. Die QR-Codes funktionieren nur, wenn die Seite online geöffnet ist.</p>
       <div class="row">
+        <div class="grow"><label class="lbl" for="gameCode">Spiel-Code (aus der Regie)</label><input type="text" id="gameCode" inputmode="numeric" maxlength="6"></div>
         <div class="grow"><label class="lbl" for="wifiName">WLAN-Name (optional)</label><input type="text" id="wifiName"></div>
         <div class="grow"><label class="lbl" for="wifiPass">WLAN-Passwort (optional)</label><input type="text" id="wifiPass"></div>
       </div>
@@ -313,6 +316,7 @@ Zauberwürfel`;
   bind('sackCount', 'sackCount', '8');
   bind('jnCount', 'jnCount', '4');
   bind('pbCount', 'pbCount', '4');
+  bind('gameCode', 'gameCode', (Core.store.get('spiele_host', {}) || {}).code || '');
   bind('wifiName', 'wifiName', '');
   bind('wifiPass', 'wifiPass', '');
   // Begriffslisten teilen sich den Speicher mit der Regie
@@ -352,17 +356,19 @@ Zauberwürfel`;
   function renderAushang(){
     const wifi = $('wifiName').value.trim();
     const pass = $('wifiPass').value.trim();
+    const code = $('gameCode').value.replace(/\D/g, '');
+    const okCode = Core.validCode(code);
     $('pagesAushang').innerHTML = sheet(`<div class="poster">
       <h3>${esc(name())} wird 60!</h3>
       <div class="lead" style="font-size:14pt;">Scan mit der Handy-Kamera und mach mit 🎉</div>
       <div class="qrs">
         <div><b>🎵 Songwunsch</b><div class="qr" id="qrWish"></div><div class="u" id="uWish"></div></div>
-        <div><b>🎮 Mitspielen</b><div class="qr" id="qrPlay"></div><div class="u" id="uPlay"></div></div>
+        <div><b>🎮 Mitspielen</b><div class="qr" id="qrPlay"></div><div class="u" id="uPlay"></div>${okCode ? `<div class="code">Spiel-Code: <b>${esc(Core.fmtCode(code))}</b></div>` : ''}</div>
       </div>
       ${wifi ? `<div class="wifi">📶 WLAN: <b>${esc(wifi)}</b>${pass ? ' · Passwort: <b>' + esc(pass) + '</b>' : ''}</div>` : ''}
     </div>`);
     const okW = Core.qr($('qrWish'), '../wunschliste/playlist.html', 400);
-    const okP = Core.qr($('qrPlay'), 'mitspielen.html', 400);
+    const okP = Core.qr($('qrPlay'), Core.joinPath(okCode ? code : null), 400);
     $('uWish').textContent = okW ? new URL('../wunschliste/playlist.html', location.href).href : '(QR-Code erscheint, wenn die Seite online geöffnet ist)';
     $('uPlay').textContent = okP ? new URL('mitspielen.html', location.href).href : '(QR-Code erscheint, wenn die Seite online geöffnet ist)';
   }

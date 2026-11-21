@@ -88,6 +88,8 @@
     opacity:0; pointer-events:none; transition:all .25s; z-index:50; max-width:90vw; text-align:center; font-size:0.9rem;
   }
   .toast.show{ opacity:1; transform:translateX(-50%); }
+  .gamecode{ display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; background:rgba(255,207,92,0.07); border:1px solid rgba(255,207,92,0.3); border-radius:14px; padding:12px; margin-bottom:12px; font-size:0.82rem; }
+  .gamecode b{ font-family:'Bebas Neue', sans-serif; font-size:3rem; letter-spacing:0.12em; color:var(--gold); line-height:1; }
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@
     <h1 class="display gradient-text">Spiele-Regie</h1>
     <div class="status"><span class="dot" id="connDot"></span><span id="connText">verbinde …</span></div>
   </div>
-  <div class="onair">Beamer zeigt: <b id="onAir">–</b> · <span id="playerCount">0</span> Mitspieler</div>
+  <div class="onair">Beamer zeigt: <b id="onAir">–</b> · <span id="playerCount">0</span> Mitspieler · Code <b id="codeHead">–</b></div>
   <nav id="nav">
     <button data-tab="start" class="active">🏠 Start</button>
     <button data-tab="quiz">❓ Quiz</button>
@@ -136,10 +138,12 @@
     <div class="card">
       <h2>Los geht's</h2>
       <p class="hint">Öffne den <b>Beamer</b> auf dem Laptop am Beamer und lass die Gäste den QR-Code scannen. Hier in der Regie wählst du dann oben ein Spiel aus.</p>
+      <div class="gamecode"><span class="muted">Spiel-Code</span><b id="codeBig">–</b><span class="muted">steht auf dem Beamer · Gäste tippen ihn ein oder scannen den QR-Code</span></div>
       <button class="btn primary block" id="showLobby">📺 Startbild mit QR-Code auf den Beamer</button>
+      <button class="btn block" id="bigQr" style="margin-top:8px;">🔳 QR-Code groß einblenden</button>
       <div class="links">
-        <a class="btn" href="beamer.html" target="_blank">📺 Beamer öffnen</a>
-        <a class="btn" href="mitspielen.html" target="_blank">📱 Mitspielen (Gäste)</a>
+        <a class="btn" href="beamer.html" target="_blank" id="linkBeamer">📺 Beamer öffnen</a>
+        <a class="btn" href="mitspielen.html" target="_blank" id="linkPlay">📱 Mitspielen (Gäste)</a>
         <a class="btn" href="drucken.html" target="_blank">🖨️ Druckvorlagen</a>
       </div>
       <label class="check"><input type="checkbox" id="reactionsOn"> 🎉 Emoji-Reaktionen erlauben (Gäste schicken Emojis, die über den Beamer fliegen)</label>
@@ -436,7 +440,9 @@
       <input type="date" id="setBirthday">
       <button class="btn primary block" id="settingsSave" style="margin-top:14px;">Speichern</button>
       <hr style="border:none; border-top:1px solid var(--line); margin:22px 0;">
-      <button class="btn small bad" id="resetAll">Spielstand komplett zurücksetzen</button>
+      <button class="btn small" id="newCode">🔄 Neuen Spiel-Code erzeugen</button>
+      <p class="hint" style="margin-top:8px;">Alle Handys und der Beamer müssen danach den neuen Code eingeben bzw. neu scannen. Ausgedruckte QR-Aushänge mit altem Code passen dann nicht mehr.</p>
+      <button class="btn small bad" id="resetAll" style="margin-top:8px;">Spielstand komplett zurücksetzen</button>
       <p class="hint" style="margin-top:8px;">Löscht Mitspieler, Punkte, Grüße und laufende Spiele. Fragenkataloge und Fotos bleiben.</p>
     </div>
   </section>
@@ -775,6 +781,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     return { players: {}, view: 'lobby', quiz: null, quizSet: null, buzzer: null, vote: null, wheel: null, tap: null, cloud: null, timer: null, slide: null, wall: [], pending: [], wishUsed: [] };
   }
   let H = Object.assign(fresh(), Core.store.get('spiele_host', {}));
+  if(!Core.validCode(H.code)) H.code = Core.newCode();
   let settings = Object.assign({}, DEF_SETTINGS, Core.store.get('spiele_settings', {}));
   let sets = Core.store.get('spiele_sets', null) || DEFAULT_SETS.map(s => ({ id: s.id, text: s.text }));
   // Neue Kataloge einmalig ergänzen (gelöschte bleiben gelöscht)
@@ -891,6 +898,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     return {
       v: 1, ts: Date.now(),
       party: { name: settings.name, title: settings.title },
+      code: H.code, bigQr: !!H.bigQr,
       view: H.view,
       players: playersSorted(),
       quiz: publicQuiz(),
@@ -1329,6 +1337,11 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     $('pendingBadge').classList.toggle('hidden', !pend);
     renderQuiz(); renderBuzzer(); renderVote(); renderWall(); renderWheel(); renderTap(); renderCloud(); renderTimer(); renderPlayers();
     $('reactionsOn').checked = !!H.reactions;
+    $('codeBig').textContent = Core.fmtCode(H.code);
+    $('codeHead').textContent = H.code;
+    $('linkBeamer').href = 'beamer.html#c=' + H.code;
+    $('linkPlay').href = Core.joinPath(H.code);
+    $('bigQr').textContent = H.bigQr ? '✕ Großen QR-Code ausblenden' : '🔳 QR-Code groß einblenden';
   }
 
   function renderQuiz(){
@@ -1495,7 +1508,8 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     window.scrollTo(0, 0);
   });
 
-  $('showLobby').addEventListener('click', () => { H.view = 'lobby'; pub(); });
+  $('showLobby').addEventListener('click', () => { H.view = 'lobby'; H.bigQr = false; pub(); });
+  $('bigQr').addEventListener('click', () => { H.bigQr = !H.bigQr; pub(); });
 
   // Quiz-Kataloge
   function renderSetSelect(){
@@ -1822,13 +1836,24 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   });
   $('resetAll').addEventListener('click', () => {
     if(!confirm('Wirklich alles zurücksetzen? Mitspieler, Punkte und Grüße gehen verloren.')) return;
-    H = fresh();
+    H = Object.assign(fresh(), { code: H.code });
     pub();
+  });
+  $('newCode').addEventListener('click', () => {
+    if(!confirm('Neuen Spiel-Code erzeugen? Alle müssen danach den neuen Code eingeben.')) return;
+    H.code = Core.newCode();
+    H.players = {};
+    saveAll();
+    connectAbly();
+    toast('Neuer Code: ' + Core.fmtCode(H.code));
+    render();
   });
 
   // ================= Start =================
   function connectAbly(){
+    if(conn) conn.close();
     conn = Core.connect({
+      code: H.code,
       onInput,
       onConnection(s){
         $('connDot').className = 'dot' + (s === 'connected' ? ' ok' : s === 'connecting' ? ' wait' : ' bad');

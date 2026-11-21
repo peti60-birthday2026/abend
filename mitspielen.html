@@ -95,9 +95,11 @@
 
   <div id="joinScreen" class="hidden" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
     <h1 class="display gradient-text" id="joinTitle">Mitspielen</h1>
-    <p class="sub">Trag deinen Namen ein, dann bist du dabei.</p>
+    <p class="sub">Spiel-Code und Namen eintragen, dann bist du dabei.</p>
     <div class="card">
-      <label class="lbl" for="nameInput" style="margin-top:0;">Dein Name</label>
+      <label class="lbl" for="codeInput" style="margin-top:0;">Spiel-Code (steht auf dem Beamer)</label>
+      <input type="text" id="codeInput" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="123 456" style="font-size:1.6rem; letter-spacing:0.2em; text-align:center;">
+      <label class="lbl" for="nameInput">Dein Name</label>
       <input type="text" id="nameInput" maxlength="30" autocomplete="off" placeholder="z. B. Mia">
       <button class="btn primary block" id="joinBtn" style="margin-top:16px; padding:15px;">Los geht's 🎉</button>
       <div class="status err" id="joinErr"></div>
@@ -163,12 +165,15 @@
   function myEntry(){ return S && S.players.find(p => p.id === me.pid); }
 
   // ---------- Anmelden ----------
-  function showJoin(){
+  function showJoin(err){
     $('joinScreen').classList.remove('hidden');
     $('gameScreen').classList.add('hidden');
     $('greetOpen').classList.add('hidden');
+    showReacts(false);
+    $('codeInput').value = code ? Core.fmtCode(code) : '';
     $('nameInput').value = me.name || '';
-    $('nameInput').focus();
+    $('joinErr').textContent = err || '';
+    (code ? $('nameInput') : $('codeInput')).focus();
   }
   function showGame(){
     $('joinScreen').classList.add('hidden');
@@ -178,13 +183,16 @@
     render();
   }
   function join(){
+    const c = $('codeInput').value.replace(/\D/g, '');
     const n = $('nameInput').value.trim().slice(0, 30);
+    if(!Core.validCode(c)){ $('joinErr').textContent = 'Der Spiel-Code hat 6 Ziffern. Er steht auf dem Beamer.'; return; }
     if(!n){ $('joinErr').textContent = 'Bitte gib deinen Namen ein.'; return; }
     me.name = n;
     Core.savePlayer(me);
-    sendJoin();
+    if(c !== code || !conn){ code = c; connectTo(code); }
+    else sendJoin();
     showGame();
-    if(location.hash === '#gruss') openGreet();
+    if(Core.hashParams().has('gruss')) openGreet();
   }
   function sendJoin(){
     if(!conn || !me.name) return;
@@ -193,7 +201,8 @@
   }
   $('joinBtn').addEventListener('click', join);
   $('nameInput').addEventListener('keydown', (e) => { if(e.key === 'Enter') join(); });
-  $('renameBtn').addEventListener('click', showJoin);
+  $('codeInput').addEventListener('keydown', (e) => { if(e.key === 'Enter') $('nameInput').focus(); });
+  $('renameBtn').addEventListener('click', () => showJoin());
 
   // ---------- Darstellung ----------
   function setView(html){ $('view').innerHTML = html; }
@@ -597,20 +606,42 @@
     $('greetSend').disabled = false;
   });
 
-  // ---------- Start ----------
-  conn = Core.connect({
-    receiveFiles: false,
-    onState(state){
-      S = state; receivedAt = Date.now();
-      render();
-    },
-    onConnection(s){
-      if(s === 'connected' && me.name) sendJoin();
-    }
+  // ---------- Start: Spiel-Code ----------
+  let code = Core.codeFromHash() || Core.store.get('spiele_code', null);
+  function connectTo(c){
+    if(conn) conn.close();
+    S = null; shownKey = null;
+    Core.store.set('spiele_code', c);
+    try{ history.replaceState(null, '', '#c=' + c + (Core.hashParams().has('gruss') ? '&gruss' : '')); }catch(e){}
+    const mine = conn = Core.connect({
+      code: c,
+      receiveFiles: false,
+      onState(state){
+        if(conn !== mine) return;
+        S = state; receivedAt = Date.now();
+        render();
+      },
+      onConnection(s){
+        if(conn === mine && s === 'connected' && me.name) sendJoin();
+      }
+    });
+    // Kommt kein Spielstand, gibt es diesen Code nicht (oder die Regie ist zu)
+    setTimeout(() => {
+      if(conn === mine && !S){
+        conn.close(); conn = null;
+        showJoin('Kein Spiel mit Code ' + Core.fmtCode(c) + ' gefunden. Bitte den Code auf dem Beamer prüfen.');
+      }
+    }, 8000);
+  }
+  $('codeInput').addEventListener('input', () => {
+    const d = $('codeInput').value.replace(/\D/g, '').slice(0, 6);
+    $('codeInput').value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d;
   });
-  if(me.name){
+
+  if(me.name && code){
+    connectTo(code);
     showGame();
-    if(location.hash === '#gruss') openGreet();
+    if(Core.hashParams().has('gruss')) openGreet();
   }else{
     showJoin();
   }

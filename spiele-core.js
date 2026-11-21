@@ -1,10 +1,10 @@
 /*
   Gemeinsame Funktionen für die Party-Spiele (Regie, Beamer, Mitspielen).
 
-  Kanäle bei Ably:
-    spiele-geburtstag-2026:state  Spielstand von der Regie (der letzte wird beim Öffnen nachgeladen)
-    spiele-geburtstag-2026:input  Antworten, Buzzer, Stimmen und Grüße von den Handys
-    spiele-geburtstag-2026:files  Fotos, in Stücke zerlegt (Ably erlaubt max. 64 KB pro Nachricht)
+  Kanäle bei Ably (CODE = 6-stelliger Spiel-Code aus der Regie):
+    spiele-geburtstag-2026:CODE:state  Spielstand von der Regie (der letzte wird beim Öffnen nachgeladen)
+    spiele-geburtstag-2026:CODE:input  Antworten, Buzzer, Stimmen und Grüße von den Handys
+    spiele-geburtstag-2026:CODE:files  Fotos, in Stücke zerlegt (Ably erlaubt max. 64 KB pro Nachricht)
 */
 (function(){
   const ABLY_KEY = "IUC-Ig.qxmWMQ:chvGoEpWoIoa1DjOt7o2TM5FLzKUhlJqAJTGXAY8ECs";
@@ -90,14 +90,29 @@
     }
   };
 
+  // ---------- Spiel-Code ----------
+  Core.validCode = function(c){ return /^\d{6}$/.test(String(c || '')); };
+  Core.newCode = function(){ return String(100000 + Math.floor(Math.random() * 900000)); };
+  Core.fmtCode = function(c){ return String(c || '').replace(/^(\d{3})(\d{3})$/, '$1 $2'); };
+  // Link-Parameter: mitspielen.html#c=123456 bzw. #c=123456&gruss
+  Core.hashParams = function(){ return new URLSearchParams(location.hash.replace(/^#/, '')); };
+  Core.codeFromHash = function(){
+    const c = (Core.hashParams().get('c') || '').replace(/\D/g, '');
+    return Core.validCode(c) ? c : null;
+  };
+  Core.joinPath = function(code, extra){
+    return 'mitspielen.html' + (code ? '#c=' + code + (extra ? '&' + extra : '') : (extra ? '#' + extra : ''));
+  };
+
   // ---------- Verbindung ----------
   Core.connect = function(opts){
     opts = opts || {};
     const ably = new Ably.Realtime({ key: ABLY_KEY });
+    const pre = BASE + (opts.code ? ':' + opts.code : '');
     const ch = {
-      state: ably.channels.get(BASE + ':state', { params: { rewind: '1' } }),
-      input: ably.channels.get(BASE + ':input'),
-      files: ably.channels.get(BASE + ':files')
+      state: ably.channels.get(pre + ':state', { params: { rewind: '1' } }),
+      input: ably.channels.get(pre + ':input'),
+      files: ably.channels.get(pre + ':files')
     };
     const parts = {};
     const done = new Set();
@@ -128,7 +143,8 @@
 
     const needAsked = {};
     return {
-      ably, ch,
+      ably, ch, code: opts.code || null,
+      close(){ try{ ably.close(); }catch(e){} },
       input(name, data){ ch.input.publish(name, data); },
       async sendFile(id, data, onProgress){
         const n = Math.ceil(data.length / CHUNK);

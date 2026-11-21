@@ -29,7 +29,21 @@
   }
   .mini-qr{ display:flex; align-items:center; gap:0.8vw; letter-spacing:0.05em; text-transform:none; }
   .mini-qr .code{ background:#fff; padding:5px; border-radius:8px; line-height:0; }
-  .mini-qr .code img, .mini-qr .code canvas{ width:clamp(56px, 6vw, 110px) !important; height:auto !important; }
+  .mini-qr .code img, .mini-qr .code canvas{ width:clamp(84px, 9vw, 170px) !important; height:auto !important; }
+  .mini-qr .txt{ text-align:right; line-height:1.3; }
+  .mini-qr .txt b{ display:block; font-family:'Bebas Neue', sans-serif; font-size:clamp(1.4rem, 2.6vw, 2.8rem); letter-spacing:0.12em; color:var(--gold); }
+  .pin{ display:inline-block; margin-top:2vh; padding:0.3em 0.8em; border-radius:16px; background:rgba(255,207,92,0.1); border:2px solid rgba(255,207,92,0.45); }
+  .pin small{ display:block; font-size:clamp(0.8rem, 1.3vw, 1.3rem); color:var(--muted); letter-spacing:0.2em; text-transform:uppercase; }
+  .pin b{ font-family:'Bebas Neue', sans-serif; font-size:clamp(3rem, 7vw, 8rem); letter-spacing:0.12em; color:var(--gold); line-height:1; }
+  /* Großer QR-Code über allem */
+  #bigQr{ position:fixed; inset:0; z-index:25; display:flex; align-items:center; justify-content:center; gap:5vw; background:rgba(13,13,18,0.94); backdrop-filter:blur(12px); padding:4vh 4vw; }
+  #bigQr .qr{ background:#fff; padding:1.6vw; border-radius:24px; line-height:0; flex:none; }
+  #bigQr .qr img, #bigQr .qr canvas{ width:min(80vh, 52vw) !important; height:auto !important; }
+  #bigQr .u{ font-size:clamp(1rem, 1.8vw, 1.8rem); color:var(--neon2); margin-top:2vh; word-break:break-all; }
+  /* Code-Eingabe am Beamer */
+  .setup{ text-align:center; max-width:640px; margin:0 auto; }
+  .setup input{ font-family:'Bebas Neue', sans-serif; font-size:clamp(3rem, 8vw, 6rem); letter-spacing:0.2em; text-align:center; padding:0.2em; margin:3vh 0 2vh; }
+  .setup .err{ color:var(--neon); min-height:1.4em; font-size:1.2rem; }
   #main{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; position:relative; }
 
   .enter{ animation: enter 0.8s cubic-bezier(.2,.8,.2,1) both; }
@@ -42,7 +56,7 @@
   /* Lobby */
   .lobby{ display:flex; align-items:center; gap:5vw; }
   .lobby .qr{ background:#fff; padding:1.2vw; border-radius:20px; line-height:0; flex:none; }
-  .lobby .qr img, .lobby .qr canvas{ width:clamp(180px, 24vw, 420px) !important; height:auto !important; }
+  .lobby .qr img, .lobby .qr canvas{ width:min(64vh, 38vw) !important; height:auto !important; }
   .lobby .url{ font-size:clamp(0.9rem, 1.4vw, 1.3rem); color:var(--neon2); margin-top:1vh; word-break:break-all; }
   .chips{ display:flex; flex-wrap:wrap; gap:0.8vw; margin-top:3vh; max-height:30vh; overflow:hidden; }
   .chip{
@@ -190,9 +204,18 @@
 <div class="stage">
   <div class="top">
     <div id="partyTitle"></div>
-    <div class="mini-qr" id="miniQr"><span>Mitspielen</span><div class="code" id="miniQrCode"></div></div>
+    <div class="mini-qr" id="miniQr"><div class="txt">Mitspielen<b id="miniCode"></b></div><div class="code" id="miniQrCode"></div></div>
   </div>
   <div id="main"></div>
+</div>
+<div id="bigQr" class="hidden">
+  <div class="qr" id="bigQrCode"></div>
+  <div>
+    <h1 class="big-title gradient-text">Mach mit!</h1>
+    <div class="sub">QR-Code scannen – oder die Seite öffnen und den Code eingeben:</div>
+    <div class="pin"><small>Spiel-Code</small><b id="bigCode"></b></div>
+    <div class="u" id="bigUrl"></div>
+  </div>
 </div>
 <canvas id="confetti"></canvas>
 <div id="reacts" aria-hidden="true"></div>
@@ -265,6 +288,7 @@
     $('partyTitle').textContent = party().title + ' 🎉';
     const v = S.view;
     $('miniQr').style.visibility = (v === 'lobby' || v === 'wall') ? 'hidden' : 'visible';
+    $('bigQr').classList.toggle('hidden', !S.bigQr);
     const fn = VIEWS[v] || VIEWS.lobby;
     fn();
   }
@@ -279,12 +303,13 @@
             <div class="qr" id="lobbyQr"></div>
             <div style="min-width:0;">
               <h1 class="big-title gradient-text">${esc(party().title)}</h1>
-              <div class="sub">Mach mit! QR-Code scannen und Namen eintragen.</div>
+              <div class="sub">Mach mit! QR-Code scannen – oder Seite öffnen und Code eingeben.</div>
+              <div class="pin"><small>Spiel-Code</small><b>${esc(Core.fmtCode(code))}</b></div>
               <div class="url" id="lobbyUrl"></div>
               <div class="chips" id="chips"></div>
             </div>
           </div>`);
-        if(!Core.qr($('lobbyQr'), 'mitspielen.html', 512)) $('lobbyQr').classList.add('hidden');
+        if(!Core.qr($('lobbyQr'), Core.joinPath(code), 768)) $('lobbyQr').classList.add('hidden');
         $('lobbyUrl').textContent = new URL('mitspielen.html', location.href).href;
         $('chips').dataset.names = '';
       }
@@ -399,7 +424,7 @@
         shownKey = 'wall';
         setMain(`<div class="wall"><div class="wall-card" id="wallCard"></div>
           <div class="wall-side"><div class="code" id="wallQr"></div><div>Schick deinen Gruß!</div><div class="dots" id="wallDots"></div></div></div>`);
-        if(!Core.qr($('wallQr'), 'mitspielen.html#gruss', 300)) $('wallQr').classList.add('hidden');
+        if(!Core.qr($('wallQr'), Core.joinPath(code, 'gruss'), 300)) $('wallQr').classList.add('hidden');
         wallIdx = -1; wallSig = '';
         showWallItem(true);
       }else{
@@ -729,6 +754,7 @@
 
   // ---------- Vollbild, Maus ----------
   document.addEventListener('click', () => {
+    if(!conn) return; // Code-Eingabe nicht stören
     beep(1, 0.01);
     if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
@@ -739,31 +765,76 @@
   wake();
   window.addEventListener('resize', () => { if(S && S.view === 'wheel'){ shownKey = null; render(); } });
 
-  // ---------- Start ----------
-  Core.qr($('miniQrCode'), 'mitspielen.html', 200) || ($('miniQr').style.display = 'none');
-  S = { view: 'lobby', players: [], party: { name: 'Peti', title: 'Peti wird 60' }, wall: [] };
-  render();
-  conn = Core.connect({
-    onState(state){
-      // Beim (Neu-)Laden ein altes Drehen nicht noch einmal abspielen
-      if(!gotState && state.wheel && state.wheel.spin) lastSpin = state.wheel.spin.id;
-      gotState = true;
-      S = state; receivedAt = Date.now();
-      render();
-    },
-    onInput(name, d){
-      if(name === 'react' && S && S.reactions && REACTIONS.includes(d.e)) spawnReaction(d.e, String(d.name || '').slice(0, 30));
-    },
-    onFile(id){
-      // Ein fehlendes Foto ist angekommen -> neu zeichnen
-      if(S && S.view === 'quiz' && S.quiz && S.quiz.img === id){ const el = $('qimg'); if(el) fillImg(el, id); }
-      if(S && S.view === 'wall'){ const el = $('wallImg'); if(el){ Core.fileGet(id).then(d => { if(d && el.isConnected) paintWall((S.wall || []).slice().reverse()[wallIdx]); }); } }
-    },
-    onConnection(s){
-      $('conn').classList.toggle('show', s !== 'connected' && s !== 'connecting' && s !== 'initialized');
-      if(s === 'connected') conn && conn.input('hello', { from: 'beamer' });
-    }
-  });
+  // ---------- Start: Spiel-Code ----------
+  let code = Core.codeFromHash() || Core.store.get('spiele_beamer_code', null);
+  function askCode(msg){
+    if(conn){ conn.close(); conn = null; }
+    $('miniQr').style.visibility = 'hidden';
+    shownKey = 'setup';
+    setMain(`<div class="setup"><h1 class="big-title gradient-text">Spiele-Beamer</h1>
+      <div class="sub">Spiel-Code eingeben (steht in der Regie unter „Start“)</div>
+      <input type="text" id="codeInput" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+      <div class="err" id="codeErr">${esc(msg || '')}</div>
+      <button class="btn primary" id="codeGo" style="font-size:1.3rem; padding:14px 34px;">Verbinden</button></div>`);
+    const inp = $('codeInput');
+    inp.value = code || '';
+    inp.focus();
+    const go = () => {
+      const c = inp.value.replace(/\D/g, '');
+      if(!Core.validCode(c)){ $('codeErr').textContent = 'Der Code hat 6 Ziffern.'; return; }
+      code = c;
+      start();
+    };
+    $('codeGo').addEventListener('click', go);
+    inp.addEventListener('keydown', (e) => { if(e.key === 'Enter') go(); });
+  }
+
+  function start(){
+    Core.store.set('spiele_beamer_code', code);
+    try{ history.replaceState(null, '', '#c=' + code); }catch(e){}
+    gotState = false;
+    shownKey = null;
+    S = { view: 'lobby', players: [], party: { name: 'Peti', title: 'Peti wird 60' }, wall: [] };
+    $('miniCode').textContent = Core.fmtCode(code);
+    Core.qr($('miniQrCode'), Core.joinPath(code), 300) || ($('miniQr').style.display = 'none');
+    Core.qr($('bigQrCode'), Core.joinPath(code), 900);
+    $('bigCode').textContent = Core.fmtCode(code);
+    $('bigUrl').textContent = new URL('mitspielen.html', location.href).href;
+    render();
+    connect();
+    // Antwortet die Regie nicht, ist der Code vermutlich falsch
+    const mine = conn;
+    setTimeout(() => { if(conn === mine && !gotState) askCode('Kein Spiel mit Code ' + Core.fmtCode(code) + ' gefunden. Ist die Regie offen?'); }, 8000);
+  }
+
+  function connect(){
+    const c = conn = Core.connect({
+      code,
+      onState(state){
+        if(conn !== c) return;
+        // Beim (Neu-)Laden ein altes Drehen nicht noch einmal abspielen
+        if(!gotState && state.wheel && state.wheel.spin) lastSpin = state.wheel.spin.id;
+        gotState = true;
+        S = state; receivedAt = Date.now();
+        render();
+      },
+      onInput(name, d){
+        if(name === 'react' && S && S.reactions && REACTIONS.includes(d.e)) spawnReaction(d.e, String(d.name || '').slice(0, 30));
+      },
+      onFile(id){
+        // Ein fehlendes Foto ist angekommen -> neu zeichnen
+        if(S && S.view === 'quiz' && S.quiz && S.quiz.img === id){ const el = $('qimg'); if(el) fillImg(el, id); }
+        if(S && S.view === 'wall'){ const el = $('wallImg'); if(el){ Core.fileGet(id).then(d => { if(d && el.isConnected) paintWall((S.wall || []).slice().reverse()[wallIdx]); }); } }
+      },
+      onConnection(s){
+        if(conn !== c){ $('conn').classList.remove('show'); return; }
+        $('conn').classList.toggle('show', s !== 'connected' && s !== 'connecting' && s !== 'initialized');
+        if(s === 'connected') c.input('hello', { from: 'beamer' });
+      }
+    });
+  }
+
+  if(code) start(); else askCode();
 })();
 </script>
 </body>
