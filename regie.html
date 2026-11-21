@@ -120,6 +120,8 @@
     <button data-tab="vote">🗳️ Abstimmung</button>
     <button data-tab="wall">💌 Grüße<span class="badge hidden" id="pendingBadge"></span></button>
     <button data-tab="wheel">🎡 Glücksrad</button>
+    <button data-tab="tap">👏 Jubel-Duell</button>
+    <button data-tab="cloud">☁️ Wortwolke</button>
     <button data-tab="timer">⏱️ Timer</button>
     <button data-tab="slide">📣 Ansage</button>
     <button data-tab="scores">🏆 Rangliste</button>
@@ -140,11 +142,12 @@
         <a class="btn" href="mitspielen.html" target="_blank">📱 Mitspielen (Gäste)</a>
         <a class="btn" href="drucken.html" target="_blank">🖨️ Druckvorlagen</a>
       </div>
+      <label class="check"><input type="checkbox" id="reactionsOn"> 🎉 Emoji-Reaktionen erlauben (Gäste schicken Emojis, die über den Beamer fliegen)</label>
     </div>
     <div class="card">
       <h3>Spiele-Übersicht</h3>
       <p class="hint" style="margin:0;">
-        <b>Am Handy/Beamer:</b> Wer kennt Peti am besten? · Peti früher &amp; heute (Foto-Raten) · Song-Buzzer · Wessen Wunsch? · Hits aus dem Geburtsjahr · Jahrzehnte-Quiz · Was kostete das 1966? · Schätzglas · Live-Abstimmung &amp; Playback-Show · Glückwunsch-Wand · Glücksrad · 60-Sekunden-Challenges · Pantomime &amp; Montagsmaler<br>
+        <b>Am Handy/Beamer:</b> Wer kennt Peti am besten? · Peti früher &amp; heute (Foto-Raten) · Song-Buzzer · Wessen Wunsch? · Hits aus dem Geburtsjahr · Jahrzehnte-Quiz · Emoji-Hit-Rätsel · Was kostete das 1966? · Schätzglas · Live-Abstimmung, „Wer würde eher …?“ &amp; Playback-Show · Glückwunsch-Wand · Glücksrad · Jubel-Duell · Wortwolke · Emoji-Reaktionen · 60-Sekunden-Challenges · Pantomime &amp; Montagsmaler<br>
         <b>Zum Ausdrucken:</b> Peti-Bingo · 60 Gründe · Zeitkapsel · Schätzglas-Liste · Was ist im Sack? · Ja-Nein-Verbot · Begriffs- und Challenge-Karten
       </p>
     </div>
@@ -350,6 +353,43 @@
         <label class="lbl" for="listDrawing">Montagsmaler-Begriffe</label>
         <textarea id="listDrawing"></textarea>
       </details>
+    </div>
+  </section>
+
+  <!-- JUBEL-DUELL -->
+  <section class="tab" data-tab="tap">
+    <div class="card">
+      <h2>Jubel-Duell</h2>
+      <p class="hint">Alle tippen so schnell sie können auf ihr Handy. Der Beamer zeigt live, wer vorne liegt. Danach gibt es automatisch Punkte.</p>
+      <div class="two">
+        <div><label class="lbl" for="tapMode">Modus</label>
+          <select id="tapMode"><option value="solo">Jeder gegen jeden</option><option value="teams">Zwei Teams (zufällig gemischt)</option></select></div>
+        <div><label class="lbl" for="tapDuration">Dauer in Sekunden</label>
+          <input type="number" id="tapDuration" min="5" max="60" value="15"></div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn grow" id="tapPrepare">📺 Vorbereiten</button>
+        <button class="btn primary grow" id="tapStart">▶ Start mit 3-2-1</button>
+      </div>
+      <p class="hint" style="margin-top:10px;">Punkte: Jeder gegen jeden 100 / 60 / 30 für die ersten drei. Bei zwei Teams +50 für alle im Gewinnerteam.</p>
+      <div class="live" id="tapLive"></div>
+    </div>
+  </section>
+
+  <!-- WORTWOLKE -->
+  <section class="tab" data-tab="cloud">
+    <div class="card">
+      <h2>Wortwolke</h2>
+      <p class="hint">Alle schicken bis zu 3 Wörter per Handy. Je öfter ein Wort kommt, desto größer steht es auf dem Beamer. Unpassendes blendest du hier mit ✕ aus.</p>
+      <label class="lbl" for="cloudPreset">Vorlage</label>
+      <select id="cloudPreset"></select>
+      <label class="lbl" for="cloudQuestion">Frage</label>
+      <input type="text" id="cloudQuestion" maxlength="120">
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary grow" id="cloudStart">☁️ Neue Wortwolke starten</button>
+        <button class="btn grow" id="cloudToggle">🔒 Einsendungen schließen</button>
+      </div>
+      <div class="live" id="cloudLive"></div>
     </div>
   </section>
 
@@ -593,8 +633,86 @@
 `# Schätzglas
 // Die Zahl hinter = durch die echte Anzahl ersetzen, bevor du auflöst.
 ~ Wie viele Bonbons sind im Glas? = 0
+` },
+    { id: 'emoji', text:
+`# Emoji-Hit-Rätsel
+// Welcher Song versteckt sich hinter den Emojis?
+
+? 🟡🚢🌊
+* Yellow Submarine
+- Sailing
+- Yellow River
+- Love Boat
+
+? 💨🌊🔥
+* Smoke on the Water
+- Fire and Water
+- Light My Fire
+- Wind of Change
+
+? 🛣️➡️🔥😈
+* Highway to Hell
+- Road to Nowhere
+- Hells Bells
+- Born to Be Wild
+
+? 9️⃣9️⃣🎈🎈
+* 99 Luftballons
+- Rote Lippen soll man küssen
+- Skandal im Sperrbezirk
+- Sternenhimmel
+
+? 🇬🇷🍷🎶
+* Griechischer Wein
+- Rote Rosen
+- Ein Bett im Kornfeld
+- Marmor, Stein und Eisen bricht
+
+? 😮‍💨🌙🌃
+* Atemlos durch die Nacht
+- Über sieben Brücken musst du gehn
+- Die immer lacht
+- Verdammt, ich lieb' dich
+
+? 🏨🌴☀️
+* Hotel California
+- Copacabana
+- Summer of '69
+- California Dreamin'
+
+? 👁️🐯🥊
+* Eye of the Tiger
+- The Final Countdown
+- We Will Rock You
+- Jump
+
+? 🟣🌧️☔
+* Purple Rain
+- Raindrops Keep Fallin' on My Head
+- It's Raining Men
+- Have You Ever Seen the Rain
+
+? 🪨⏰🕺
+* Rock Around the Clock
+- Twist and Shout
+- Jailhouse Rock
+- Let's Dance
+
+? 🚶☀️😁
+* Walking on Sunshine
+- Here Comes the Sun
+- Good Vibrations
+- Sunny
+
+? 💃👑🎶
+* Dancing Queen
+- Like a Prayer
+- Super Trouper
+- Girls Just Want to Have Fun
 ` }
   ];
+  // Kataloge, die nach dem ersten Speichern dazugekommen sind
+  const ADDED_SETS = ['emoji'];
 
   const WHEEL_TASKS =
 `Hält eine kurze Rede 🎤
@@ -606,7 +724,11 @@ Holt dem Geburtstagskind ein Getränk 🥂
 Bringt einen Toast aus
 Tanzt 30 Sekunden mit dem Geburtstagskind 💃
 Verrät ein Geheimnis 🤫
-Macht dem Geburtstagskind ein Kompliment`;
+Macht dem Geburtstagskind ein Kompliment
+Imitiert {name} 10 Sekunden lang 🎭
+Startet eine Polonaise 🚂
+Singt „Happy Birthday“ in einer anderen Sprache
+Erzählt, wie er/sie {name} kennengelernt hat`;
 
   const VOTE_PRESETS = [
     { label: 'Eigene Frage', q: '', o: '' },
@@ -615,8 +737,24 @@ Macht dem Geburtstagskind ein Kompliment`;
     { label: 'Wer tanzt am meisten?', q: 'Wer tanzt heute am meisten?', o: '{gaeste}' },
     { label: 'Beste Rede', q: 'Wer hat die beste Rede gehalten?', o: '{gaeste}' },
     { label: 'Bestes Musik-Jahrzehnt', q: 'Welches Jahrzehnt hatte die beste Musik?', o: '60er\n70er\n80er\n90er\n2000er\n2010er\n2020er' },
-    { label: 'Wie alt fühlt sich {name} an?', q: 'Wie alt wirkt {name} heute?', o: '29 😎\n39\n49\n60 – in Bestform!' }
+    { label: 'Wie alt fühlt sich {name} an?', q: 'Wie alt wirkt {name} heute?', o: '29 😎\n39\n49\n60 – in Bestform!' },
+    { label: 'Wer würde eher … auf dem Tisch tanzen?', q: 'Wer würde eher auf dem Tisch tanzen? 💃', o: '{gaeste}' },
+    { label: 'Wer würde eher … eine Weltreise machen?', q: 'Wer würde eher spontan eine Weltreise machen? ✈️', o: '{gaeste}' },
+    { label: 'Wer würde eher … beim Karaoke nicht aufhören?', q: 'Wer würde eher das Karaoke-Mikro nie wieder hergeben? 🎤', o: '{gaeste}' },
+    { label: 'Wer würde eher … den eigenen Geburtstag vergessen?', q: 'Wer würde eher den eigenen Geburtstag vergessen? 🙈', o: '{gaeste}' },
+    { label: 'Wer würde eher … mit 80 noch Fallschirm springen?', q: 'Wer würde eher mit 80 noch Fallschirm springen? 🪂', o: '{gaeste}' },
+    { label: '{name} früher oder heute?', q: 'Wann war {name} am wildesten?', o: 'In den 70ern 🕺\nIn den 80ern 🎸\nIn den 90ern 💿\nHeute Abend! 🎉' }
   ];
+
+  const CLOUD_PRESETS = [
+    'Beschreib {name} in einem Wort!',
+    'Was wünschst du {name} für die nächsten 60 Jahre?',
+    'Welcher Song passt am besten zu {name}?',
+    'Was fällt dir zu den 60ern ein?',
+    'Was darf auf keiner Party fehlen?',
+    'Eigene Frage …'
+  ];
+  const TAP_TEAMS = ['Team Rot 🔴', 'Team Blau 🔵'];
 
   const SLIDE_PRESETS = [
     { label: 'Eigene Ansage', e: '📣', t: '', x: '' },
@@ -634,11 +772,21 @@ Macht dem Geburtstagskind ein Kompliment`;
   // ================= Zustand =================
   const DEF_SETTINGS = { name: 'Peti', title: 'Peti wird 60', birthday: '', autoApprove: false };
   function fresh(){
-    return { players: {}, view: 'lobby', quiz: null, quizSet: null, buzzer: null, vote: null, wheel: null, timer: null, slide: null, wall: [], pending: [], wishUsed: [] };
+    return { players: {}, view: 'lobby', quiz: null, quizSet: null, buzzer: null, vote: null, wheel: null, tap: null, cloud: null, timer: null, slide: null, wall: [], pending: [], wishUsed: [] };
   }
   let H = Object.assign(fresh(), Core.store.get('spiele_host', {}));
   let settings = Object.assign({}, DEF_SETTINGS, Core.store.get('spiele_settings', {}));
   let sets = Core.store.get('spiele_sets', null) || DEFAULT_SETS.map(s => ({ id: s.id, text: s.text }));
+  // Neue Kataloge einmalig ergänzen (gelöschte bleiben gelöscht)
+  const seenSets = Core.store.get('spiele_sets_seen', DEFAULT_SETS.filter(s => !ADDED_SETS.includes(s.id)).map(s => s.id));
+  ADDED_SETS.forEach(id => {
+    if(seenSets.includes(id)) return;
+    seenSets.push(id);
+    const d = DEFAULT_SETS.find(s => s.id === id);
+    if(d && !sets.some(s => s.id === id)) sets.push({ id: d.id, text: d.text });
+  });
+  Core.store.set('spiele_sets_seen', seenSets);
+  Core.store.set('spiele_sets', sets);
   let photos = Core.store.get('spiele_photos', []);
   let lists = Object.assign({ wheel: WHEEL_TASKS }, Core.lists());
 
@@ -669,7 +817,48 @@ Macht dem Geburtstagskind ein Kompliment`;
 
   // ================= Veröffentlichen =================
   let conn = null, pubT = null, lastPub = 0;
-  const VIEW_NAMES = { lobby: 'Startbild', quiz: 'Quiz', buzzer: 'Song-Buzzer', vote: 'Abstimmung', wall: 'Grüße-Wand', wheel: 'Glücksrad', timer: 'Timer', slide: 'Ansage', scores: 'Rangliste' };
+  const VIEW_NAMES = { lobby: 'Startbild', quiz: 'Quiz', buzzer: 'Song-Buzzer', vote: 'Abstimmung', wall: 'Grüße-Wand', wheel: 'Glücksrad', tap: 'Jubel-Duell', cloud: 'Wortwolke', timer: 'Timer', slide: 'Ansage', scores: 'Rangliste' };
+
+  function tapRows(){
+    const t = H.tap;
+    return Object.entries(t.counts).map(([pid, n]) => ({ pid, name: playerName(pid), n, team: t.teams[pid] }))
+      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  }
+  function tapTotals(rows){
+    const tot = [0, 0];
+    rows.forEach(r => { if(r.team === 0 || r.team === 1) tot[r.team] += r.n; });
+    return tot;
+  }
+  function publicTap(){
+    const t = H.tap;
+    if(!t) return null;
+    const now = Date.now(), rows = tapRows();
+    return {
+      id: t.id, mode: t.mode, phase: t.phase, duration: t.duration,
+      startIn: t.phase === 'run' ? t.startsAt - now : null,
+      left: t.phase === 'run' ? Math.max(0, t.endsAt - now) : t.phase === 'ready' ? t.duration * 1000 : 0,
+      top: rows.slice(0, 8).map(r => ({ pid: r.pid, name: r.name, n: r.n, team: r.team })),
+      totals: tapTotals(rows), teamNames: TAP_TEAMS, teams: t.teams,
+      points: t.points || {}, count: rows.length
+    };
+  }
+  function cloudWords(){
+    const c = H.cloud, cnt = {};
+    Object.values(c.words).forEach(list => list.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }));
+    return Object.entries(cnt).map(([k, n]) => ({ k, w: c.disp[k] || k, n, hidden: c.hidden.includes(k) }))
+      .sort((a, b) => b.n - a.n || a.w.localeCompare(b.w));
+  }
+  function publicCloud(){
+    const c = H.cloud;
+    if(!c) return null;
+    const mine = {};
+    Object.entries(c.words).forEach(([pid, list]) => { mine[pid] = list.map(k => c.disp[k] || k); });
+    return {
+      id: c.id, question: c.question, open: c.open,
+      words: cloudWords().filter(x => !x.hidden).slice(0, 60).map(x => ({ w: x.w, n: x.n })),
+      people: Object.keys(c.words).length, mine
+    };
+  }
 
   function publicQuiz(){
     const z = H.quiz;
@@ -719,6 +908,9 @@ Macht dem Geburtstagskind ein Kompliment`;
       } : null,
       wall: H.wall.slice(-40).map(w => ({ id: w.id, name: w.name, text: w.text, hasImg: w.hasImg, ts: w.ts })),
       wheel: H.wheel ? { segments: H.wheel.segments, spin: H.wheel.spin } : null,
+      tap: publicTap(),
+      cloud: publicCloud(),
+      reactions: !!H.reactions,
       timer: t ? {
         kind: t.kind, title: t.title, desc: t.desc, duration: t.duration, running: t.running,
         left: t.running ? Math.max(0, t.endsAt - Date.now()) : t.left,
@@ -787,6 +979,32 @@ Macht dem Geburtstagskind ein Kompliment`;
       if(!g.text && !g.hasImg) return;
       if(settings.autoApprove){ H.wall.push(g); trimWall(); }
       else H.pending.push(g);
+      pub();
+    }else if(name === 'tap'){
+      const t = H.tap, now = Date.now();
+      if(!t || t.phase !== 'run' || d.id !== t.id || !H.players[d.pid]) return;
+      if(now < t.startsAt - 500 || now > t.endsAt + 2000) return;
+      // Mehr als ~16 Tipper pro Sekunde schafft niemand
+      const cap = Math.ceil(Math.max(0, Math.min(now, t.endsAt) - t.startsAt) / 1000 * 16) + 5;
+      const n = Math.min(parseInt(d.n, 10) || 0, cap);
+      if(n <= (t.counts[d.pid] || 0)) return;
+      if(t.mode === 'teams' && t.teams[d.pid] == null){
+        const sizes = [0, 0];
+        Object.values(t.teams).forEach(x => sizes[x]++);
+        t.teams[d.pid] = sizes[0] <= sizes[1] ? 0 : 1;
+      }
+      t.counts[d.pid] = n;
+      pub();
+    }else if(name === 'word'){
+      const c = H.cloud;
+      if(!c || !c.open || d.id !== c.id || !H.players[d.pid]) return;
+      const w = String(d.word || '').replace(/\s+/g, ' ').replace(/^[\s.,;:!?"'„“()-]+|[\s.,;:!?"'„“()-]+$/g, '').slice(0, 24);
+      if(!w) return;
+      const k = w.toLowerCase();
+      const list = c.words[d.pid] || (c.words[d.pid] = []);
+      if(list.length >= 3 || list.includes(k)) return;
+      list.push(k);
+      if(!c.disp[k]) c.disp[k] = w;
       pub();
     }else if(name === 'need'){
       const id = String(d.id || '');
@@ -986,6 +1204,61 @@ Macht dem Geburtstagskind ein Kompliment`;
     pub();
   }
 
+  // ================= Jubel-Duell =================
+  function tapPrepare(){
+    const mode = $('tapMode').value;
+    const duration = Math.max(5, Math.min(60, parseInt($('tapDuration').value, 10) || 15));
+    const teams = {};
+    if(mode === 'teams') Core.shuffle(Object.keys(H.players)).forEach((pid, i) => { teams[pid] = i % 2; });
+    H.tap = { id: Core.uid('tap_'), mode, duration, phase: 'ready', startsAt: 0, endsAt: 0, counts: {}, teams, points: {} };
+    H.view = 'tap';
+    pub();
+  }
+  function tapStart(){
+    if(!H.tap || H.tap.phase !== 'ready' || H.tap.mode !== $('tapMode').value) tapPrepare();
+    const t = H.tap;
+    t.duration = Math.max(5, Math.min(60, parseInt($('tapDuration').value, 10) || 15));
+    t.startsAt = Date.now() + 3500;
+    t.endsAt = t.startsAt + t.duration * 1000;
+    t.phase = 'run';
+    H.view = 'tap';
+    pub();
+  }
+  function tapFinish(){
+    const t = H.tap;
+    t.phase = 'done';
+    t.points = {};
+    const rows = tapRows().filter(r => r.n > 0);
+    if(t.mode === 'teams'){
+      const tot = tapTotals(rows);
+      if(tot[0] !== tot[1]){
+        const win = tot[0] > tot[1] ? 0 : 1;
+        t.winner = win;
+        rows.filter(r => r.team === win).forEach(r => { t.points[r.pid] = 50; });
+      }else t.winner = null;
+    }else{
+      [100, 60, 30].forEach((p, i) => { if(rows[i]) t.points[rows[i].pid] = p; });
+    }
+    Object.entries(t.points).forEach(([pid, p]) => { if(H.players[pid]) H.players[pid].score = (H.players[pid].score || 0) + p; });
+    pub();
+  }
+  setInterval(() => {
+    const t = H.tap;
+    if(t && t.phase === 'run'){
+      if(Date.now() >= t.endsAt + 1500) tapFinish();
+      else renderTap();
+    }
+  }, 250);
+
+  // ================= Wortwolke =================
+  function cloudStart(){
+    const q = $('cloudQuestion').value.trim();
+    if(!q){ toast('Bitte eine Frage eintragen.'); return; }
+    H.cloud = { id: Core.uid('c_'), question: sub(q), open: true, words: {}, disp: {}, hidden: [] };
+    H.view = 'cloud';
+    pub();
+  }
+
   // ================= Timer =================
   function listItems(kind){
     return (lists[kind] || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -1054,7 +1327,8 @@ Macht dem Geburtstagskind ein Kompliment`;
     const pend = H.pending.length;
     $('pendingBadge').textContent = pend;
     $('pendingBadge').classList.toggle('hidden', !pend);
-    renderQuiz(); renderBuzzer(); renderVote(); renderWall(); renderWheel(); renderTimer(); renderPlayers();
+    renderQuiz(); renderBuzzer(); renderVote(); renderWall(); renderWheel(); renderTap(); renderCloud(); renderTimer(); renderPlayers();
+    $('reactionsOn').checked = !!H.reactions;
   }
 
   function renderQuiz(){
@@ -1141,6 +1415,39 @@ Macht dem Geburtstagskind ein Kompliment`;
   function renderWheel(){
     const w = H.wheel;
     $('wheelLive').innerHTML = w && w.result ? `<div class="muted">Ergebnis (erscheint nach dem Drehen auf dem Beamer):</div><div class="big">🎯 ${esc(w.result)}</div>` : '';
+  }
+
+  function renderTap(){
+    const t = H.tap;
+    if(!t){ $('tapLive').innerHTML = ''; return; }
+    const rows = tapRows(), now = Date.now();
+    let state = t.phase === 'ready' ? '⏸ bereit, noch nicht gestartet'
+      : t.phase === 'done' ? '🏁 vorbei, Punkte vergeben'
+      : now < t.startsAt ? '⏳ Countdown läuft' : '👏 läuft · noch ' + Math.ceil(Math.max(0, t.endsAt - now) / 1000) + ' s';
+    let h = `<div class="muted">${state}${H.view !== 'tap' ? ' · <b>nicht auf dem Beamer</b>' : ''}</div>`;
+    if(t.mode === 'teams'){
+      const tot = tapTotals(rows);
+      h += `<div class="big">${esc(TAP_TEAMS[0])}: ${tot[0]} · ${esc(TAP_TEAMS[1])}: ${tot[1]}</div>`;
+      if(t.phase === 'ready'){
+        [0, 1].forEach(i => {
+          const names = Object.entries(t.teams).filter(([, x]) => x === i).map(([pid]) => playerName(pid));
+          h += `<div class="muted">${esc(TAP_TEAMS[i])}: ${names.map(esc).join(', ') || '–'}</div>`;
+        });
+      }
+    }
+    h += '<div class="bars">' + rows.slice(0, 10).map(r => `<div class="bar${t.points && t.points[r.pid] ? ' win' : ''}"><i style="width:${rows[0].n ? r.n / rows[0].n * 100 : 0}%"></i><span>${t.mode === 'teams' ? (r.team === 0 ? '🔴 ' : '🔵 ') : ''}${esc(r.name)} · ${r.n}${t.points && t.points[r.pid] ? ' · +' + t.points[r.pid] : ''}</span></div>`).join('') + '</div>';
+    $('tapLive').innerHTML = h;
+  }
+
+  function renderCloud(){
+    const c = H.cloud;
+    $('cloudToggle').textContent = c && !c.open ? '🔓 Einsendungen wieder öffnen' : '🔒 Einsendungen schließen';
+    if(!c){ $('cloudLive').innerHTML = ''; return; }
+    const words = cloudWords();
+    $('cloudLive').innerHTML = `<div class="muted">${c.open ? 'Einsendungen offen' : 'Einsendungen geschlossen'} · ${Object.keys(c.words).length} Leute · ${words.length} Wörter${H.view !== 'cloud' ? ' · <b>nicht auf dem Beamer</b>' : ''}</div>
+      <div class="big">${esc(c.question)}</div>
+      <div class="list">${words.map(x => `<div class="item"${x.hidden ? ' style="opacity:0.45"' : ''}><div class="grow"><b>${esc(x.w)}</b> <span class="muted">× ${x.n}</span></div>
+        <button class="btn small" data-cloud="${esc(x.k)}">${x.hidden ? '↩ Zeigen' : '✕ Ausblenden'}</button></div>`).join('') || '<div class="muted">Noch keine Wörter.</div>'}</div>`;
   }
 
   function fmtTime(ms){
@@ -1382,6 +1689,34 @@ Macht dem Geburtstagskind ein Kompliment`;
   $('wheelShow').addEventListener('click', () => wheelShow(false));
   $('wheelSpin').addEventListener('click', () => wheelShow(true));
 
+  // Jubel-Duell
+  $('tapPrepare').addEventListener('click', tapPrepare);
+  $('tapStart').addEventListener('click', tapStart);
+
+  // Wortwolke
+  $('cloudPreset').innerHTML = CLOUD_PRESETS.map((p, i) => `<option value="${i}">${esc(sub(p))}</option>`).join('');
+  $('cloudPreset').addEventListener('change', () => {
+    const i = parseInt($('cloudPreset').value, 10);
+    $('cloudQuestion').value = i === CLOUD_PRESETS.length - 1 ? '' : sub(CLOUD_PRESETS[i]);
+    if(!$('cloudQuestion').value) $('cloudQuestion').focus();
+  });
+  $('cloudStart').addEventListener('click', cloudStart);
+  $('cloudToggle').addEventListener('click', () => {
+    if(!H.cloud){ toast('Es läuft keine Wortwolke.'); return; }
+    H.cloud.open = !H.cloud.open;
+    pub();
+  });
+  $('cloudLive').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-cloud]');
+    if(!b || !H.cloud) return;
+    const k = b.dataset.cloud, h = H.cloud.hidden;
+    H.cloud.hidden = h.includes(k) ? h.filter(x => x !== k) : h.concat(k);
+    pub();
+  });
+
+  // Reaktionen
+  $('reactionsOn').addEventListener('change', () => { H.reactions = $('reactionsOn').checked; pub(); });
+
   // Timer
   function fillTimerItems(){
     const kind = $('timerKind').value;
@@ -1481,6 +1816,7 @@ Macht dem Geburtstagskind ein Kompliment`;
     settings.birthday = $('setBirthday').value;
     $('votePreset').innerHTML = VOTE_PRESETS.map((p, i) => `<option value="${i}">${esc(sub(p.label))}</option>`).join('');
     $('slidePreset').innerHTML = SLIDE_PRESETS.map((p, i) => `<option value="${i}">${esc(sub(p.label))}</option>`).join('');
+    $('cloudPreset').innerHTML = CLOUD_PRESETS.map((p, i) => `<option value="${i}">${esc(sub(p))}</option>`).join('');
     toast('Gespeichert ✓');
     pub();
   });
@@ -1522,6 +1858,7 @@ Macht dem Geburtstagskind ein Kompliment`;
     wheelPreset();
     fillSettings();
     $('votePreset').dispatchEvent(new Event('change'));
+    $('cloudPreset').dispatchEvent(new Event('change'));
     $('slidePreset').value = '1';
     $('slidePreset').dispatchEvent(new Event('change'));
     render();

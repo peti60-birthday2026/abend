@@ -66,6 +66,26 @@
   .preview img{ max-width:100%; max-height:240px; object-fit:contain; }
   .file-btn{ position:relative; overflow:hidden; }
   .file-btn input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .tap{
+    width:min(76vw, 320px); aspect-ratio:1; border-radius:50%; margin:10px auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:none; cursor:pointer; color:#fff; font:2.4rem 'Bebas Neue', sans-serif; letter-spacing:0.05em; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+    background:radial-gradient(circle at 35% 30%, #ffe08a, var(--gold) 55%, #c98a00);
+    box-shadow:0 12px 0 #8a5c00, 0 22px 50px rgba(255,207,92,0.35);
+  }
+  .tap.team0{ background:radial-gradient(circle at 35% 30%, #ff9ab6, var(--neon) 60%, #a3123e); box-shadow:0 12px 0 #7d0f30, 0 22px 50px rgba(255,61,122,0.35); }
+  .tap.team1{ background:radial-gradient(circle at 35% 30%, #a5f1ff, var(--neon2) 55%, #1d6fb8); box-shadow:0 12px 0 #134a7a, 0 22px 50px rgba(77,227,255,0.35); }
+  .tap.hit{ transform:translateY(8px) scale(0.98); box-shadow:0 4px 0 rgba(0,0,0,0.4); }
+  .tap:disabled{ filter:grayscale(1) brightness(0.6); }
+  .tap .n{ font-size:4.2rem; line-height:1; }
+  .words{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0; }
+  .words span{ background:rgba(77,227,255,0.12); border:1px solid rgba(77,227,255,0.4); border-radius:999px; padding:6px 12px; font-weight:600; }
+  .reacts{
+    position:fixed; left:50%; bottom:calc(max(16px, env(safe-area-inset-bottom)) + 58px); transform:translateX(-50%);
+    width:min(448px, calc(100% - 32px)); z-index:10; display:flex; justify-content:space-between; gap:6px;
+  }
+  .reacts button{ flex:1; border:1px solid var(--line); background:rgba(23,23,31,0.92); border-radius:12px; font-size:1.5rem; padding:7px 0; cursor:pointer; touch-action:manipulation; }
+  .reacts button:active{ transform:scale(0.9); }
+  .wrap.with-reacts{ padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
   .status{ text-align:center; font-size:0.88rem; min-height:1.2em; margin-top:10px; }
   .status.err{ color:var(--neon); } .status.ok{ color:var(--green); }
 </style>
@@ -94,6 +114,10 @@
 
 </div>
 
+<div class="reacts hidden" id="reacts">
+  <button data-e="🎉" aria-label="Party">🎉</button><button data-e="❤️" aria-label="Herz">❤️</button><button data-e="😂" aria-label="Lachen">😂</button>
+  <button data-e="👏" aria-label="Applaus">👏</button><button data-e="🔥" aria-label="Feuer">🔥</button><button data-e="🥂" aria-label="Prost">🥂</button>
+</div>
 <button class="btn primary greet-btn hidden" id="greetOpen">💌 Gruß an die Wand schicken</button>
 
 <div class="overlay hidden" id="greetOverlay">
@@ -178,7 +202,8 @@
   }
 
   function render(){
-    if($('gameScreen').classList.contains('hidden')) return;
+    if($('gameScreen').classList.contains('hidden')){ showReacts(false); return; }
+    showReacts(!!(S && S.reactions));
     const mine = myEntry();
     $('meScore').textContent = (mine ? mine.score : 0) + ' Punkte';
     $('greetTo').textContent = partyName();
@@ -336,6 +361,74 @@
       setView(waitMsg('🎡', 'Das Glücksrad', 'Schau auf den Beamer, wen es trifft!'));
     },
 
+    tap(){
+      const t = S.tap;
+      if(!t){ VIEWS.lobby(); return; }
+      const team = t.mode === 'teams' && t.teams ? t.teams[me.pid] : undefined;
+      const key = 'tap|' + t.id + '|' + t.phase + '|' + team;
+      if(shownKey === key) return;
+      shownKey = key;
+      if(tapLocal.id !== t.id) tapLocal = { id: t.id, n: 0, sent: 0 };
+      const teamTxt = team === 0 || team === 1 ? `<div class="msg" style="margin-bottom:8px;"><small>Du spielst für <b style="color:${team === 0 ? 'var(--neon)' : 'var(--neon2)'}">${esc(t.teamNames[team])}</b></small></div>` : '';
+      const meta = `<div class="qmeta"><span>👏 Jubel-Duell</span><span id="tapLeft"></span></div>`;
+      if(t.phase === 'done'){
+        flushTap();
+        const pts = (t.points || {})[me.pid] || 0;
+        let h = meta + `<div class="result${pts ? ' good' : ''}"><div class="big-emoji">${pts ? '🏆' : '👏'}</div>
+          <div class="msg">Du hast ${tapLocal.n}× getippt</div>${pts ? `<div class="pts">+${pts}</div>` : ''}</div>`;
+        if(t.mode === 'teams'){
+          const w = t.totals[0] === t.totals[1] ? -1 : t.totals[0] > t.totals[1] ? 0 : 1;
+          h += `<div class="msg" style="margin-top:14px;"><small>${w < 0 ? 'Unentschieden' : esc(t.teamNames[w]) + ' gewinnt'} · ${t.totals[0]} : ${t.totals[1]}</small></div>`;
+        }
+        setView(h);
+        if(pts) vibrate([60, 60, 120]);
+      }else{
+        setView(meta + teamTxt + `<button class="tap${team === 0 || team === 1 ? ' team' + team : ''}" id="tapBtn" disabled><span class="n" id="tapN">${tapLocal.n}</span><span id="tapLbl">Gleich …</span></button>
+          <div class="msg"><small id="tapHint">${t.phase === 'ready' ? 'Wenn es losgeht: so schnell wie möglich tippen!' : ''}</small></div>`);
+        const btn = $('tapBtn');
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if(btn.disabled) return;
+          tapLocal.n++;
+          $('tapN').textContent = tapLocal.n;
+          btn.classList.add('hit');
+          setTimeout(() => btn.classList.remove('hit'), 70);
+          if(tapLocal.n % 5 === 0) vibrate(15);
+        });
+        updateTap();
+      }
+    },
+
+    cloud(){
+      const c = S.cloud;
+      if(!c){ VIEWS.lobby(); return; }
+      const byKey = new Map();
+      ((c.mine || {})[me.pid] || []).concat(myWords[c.id] || []).forEach(w => { if(!byKey.has(w.toLowerCase())) byKey.set(w.toLowerCase(), w); });
+      const mine = Array.from(byKey.values()).slice(0, 3);
+      const key = 'cloud|' + c.id + '|' + c.open + '|' + mine.join('\u0001');
+      if(shownKey === key) return;
+      shownKey = key;
+      const canSend = c.open && mine.length < 3;
+      setView(`<div class="qmeta"><span>☁️ Wortwolke</span><span>${mine.length} / 3</span></div><div class="q">${esc(c.question)}</div>
+        ${mine.length ? `<div class="words">${mine.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+        ${canSend ? `<input type="text" id="wordInput" maxlength="24" placeholder="Ein Wort …" autocomplete="off" style="font-size:1.3rem; text-align:center;">
+          <button class="btn primary block" id="wordSend" style="margin-top:12px; padding:15px;">Abschicken ☁️</button>`
+          : waitMsg(c.open ? '✅' : '🔒', c.open ? 'Danke für deine Wörter!' : 'Einsendungen geschlossen', 'Schau auf den Beamer!')}`);
+      if(canSend){
+        const send = () => {
+          const w = $('wordInput').value.trim();
+          if(!w) return;
+          (myWords[c.id] = myWords[c.id] || []).push(w);
+          vibrate(40);
+          conn.input('word', { pid: me.pid, id: c.id, word: w });
+          shownKey = null; render();
+          const inp = $('wordInput'); if(inp) inp.focus();
+        };
+        $('wordSend').addEventListener('click', send);
+        $('wordInput').addEventListener('keydown', (e) => { if(e.key === 'Enter') send(); });
+      }
+    },
+
     timer(){
       const t = S.timer;
       if(!t){ VIEWS.lobby(); return; }
@@ -408,6 +501,47 @@
     if(S.view === 'quiz') updateQuizTimer();
     if(S.view === 'timer') updateTimer();
   }, 250);
+
+  // ---------- Jubel-Duell ----------
+  let tapLocal = { id: null, n: 0, sent: 0 };
+  const myWords = {};
+  function flushTap(){
+    if(!conn || !tapLocal.id || tapLocal.n === tapLocal.sent) return;
+    tapLocal.sent = tapLocal.n;
+    conn.input('tap', { pid: me.pid, id: tapLocal.id, n: tapLocal.n });
+  }
+  function updateTap(){
+    const t = S && S.tap, btn = $('tapBtn');
+    if(!t || !btn || S.view !== 'tap') return;
+    if(t.phase !== 'run'){ btn.disabled = true; return; }
+    const startIn = receivedAt + t.startIn - Date.now();
+    const left = receivedAt + t.left - Date.now();
+    const live = startIn <= 0 && left > 0;
+    if(btn.disabled === live){
+      btn.disabled = !live;
+      if(live) vibrate(120);
+    }
+    $('tapLbl').textContent = startIn > 0 ? 'Gleich … ' + Math.ceil(startIn / 1000) : live ? 'TIPP!' : 'Zeit!';
+    $('tapLeft').textContent = startIn > 0 ? '' : '⏱️ ' + Math.ceil(Math.max(0, left) / 1000) + ' s';
+    $('tapHint').textContent = live ? 'Schneller, schneller! 🔥' : startIn > 0 ? 'Gleich geht\'s los …' : 'Ergebnis kommt gleich!';
+    if(!live && startIn <= 0) flushTap();
+  }
+  setInterval(() => { if(S && S.view === 'tap') updateTap(); }, 100);
+  setInterval(flushTap, 400);
+
+  // ---------- Emoji-Reaktionen ----------
+  let lastReact = 0;
+  function showReacts(on){
+    $('reacts').classList.toggle('hidden', !on);
+    document.querySelector('.wrap').classList.toggle('with-reacts', on);
+  }
+  $('reacts').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-e]');
+    if(!b || !conn || Date.now() - lastReact < 600) return;
+    lastReact = Date.now();
+    vibrate(20);
+    conn.input('react', { e: b.dataset.e, name: me.name });
+  });
 
   // ---------- Gruß ----------
   let greetImg = null;

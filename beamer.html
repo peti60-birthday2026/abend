@@ -150,12 +150,39 @@
   .srow.r2{ background:linear-gradient(90deg, rgba(200,200,215,0.2), var(--panel)); }
   .srow.r3{ background:linear-gradient(90deg, rgba(205,127,50,0.25), var(--panel)); }
 
+  /* Jubel-Duell */
+  .tap-count{ text-align:center; font-family:'Bebas Neue', sans-serif; font-size:clamp(4rem, 15vw, 17rem); line-height:0.9; margin:1vh 0; }
+  .tap-count.small{ font-size:clamp(2rem, 5vw, 5.5rem); }
+  .tap-count.go{ animation: pop .5s both; }
+  .tug{ display:flex; height:13vh; border-radius:20px; overflow:hidden; margin-top:3vh; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+  .tug div{ display:flex; align-items:center; padding:0 2vw; font-size:clamp(1.2rem, 3vw, 3.4rem); font-weight:700; transition:flex-grow .5s cubic-bezier(.2,.8,.2,1); min-width:0; white-space:nowrap; overflow:hidden; }
+  .tug .r{ background:linear-gradient(90deg, #ff3d7a, #ff7a9c); color:#1a0510; }
+  .tug .b{ background:linear-gradient(90deg, #4de3ff, #3b82f6); color:#04121a; justify-content:flex-end; }
+  .tug-names{ display:flex; justify-content:space-between; gap:3vw; margin-top:2vh; font-size:clamp(0.9rem, 1.6vw, 1.6rem); color:var(--muted); }
+
+  /* Wortwolke */
+  .cloud{ flex:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; align-content:center; gap:1vh 2.2vw; padding:2vh 2vw; min-height:0; overflow:hidden; }
+  .cloud span{ font-weight:700; line-height:1.05; animation: pop .6s cubic-bezier(.2,.8,.2,1) both; transition:font-size .5s; }
+  .cloud-foot{ text-align:center; color:var(--muted); font-size:clamp(0.9rem, 1.6vw, 1.6rem); }
+
+  /* Emoji-Reaktionen */
+  #reacts{ position:fixed; inset:0; pointer-events:none; z-index:35; overflow:hidden; }
+  .react{ position:absolute; bottom:-12vh; display:flex; flex-direction:column; align-items:center; animation: floatUp 4.2s cubic-bezier(.3,.6,.4,1) forwards; }
+  .react b{ line-height:1; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45)); }
+  .react small{ font-size:clamp(0.7rem, 1vw, 1rem); color:var(--text); background:rgba(13,13,18,0.6); padding:2px 8px; border-radius:999px; margin-top:4px; white-space:nowrap; }
+  @keyframes floatUp{
+    0%{ transform:translate(0, 0) scale(0.6); opacity:0; }
+    10%{ opacity:1; transform:translate(0, -10vh) scale(1); }
+    50%{ transform:translate(var(--sway), -55vh) scale(1.05); }
+    100%{ transform:translate(0, -112vh) scale(0.9); opacity:0; }
+  }
+
   #confetti{ position:fixed; inset:0; pointer-events:none; z-index:30; }
   .conn{ position:fixed; left:50%; bottom:2vh; transform:translateX(-50%); z-index:40; background:rgba(23,23,31,0.92); border:1px solid var(--line); padding:8px 16px; border-radius:999px; color:var(--neon); display:none; }
   .conn.show{ display:block; }
   .hint{ position:fixed; right:14px; bottom:10px; z-index:40; font-size:0.8rem; color:var(--muted); opacity:0; transition:opacity .4s; }
   body:not(.idle-cursor) .hint{ opacity:0.7; }
-  @media (prefers-reduced-motion: reduce){ .bg span, .ring, .enter, .chip, .buzz-name, .prow, .srow{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .bg span, .ring, .enter, .chip, .buzz-name, .prow, .srow, .cloud span, .tap-count.go{ animation:none; } }
 </style>
 </head>
 <body>
@@ -168,6 +195,7 @@
   <div id="main"></div>
 </div>
 <canvas id="confetti"></canvas>
+<div id="reacts" aria-hidden="true"></div>
 <div class="conn" id="conn">Verbindung unterbrochen …</div>
 <div class="hint">Klick = Vollbild &amp; Ton an</div>
 
@@ -399,6 +427,67 @@
       }
     },
 
+    tap(){
+      const t = S.tap;
+      if(!t){ VIEWS.lobby(); return; }
+      const key = 'tap|' + t.id + '|' + t.phase;
+      if(shownKey !== key){
+        const wasRun = shownKey === 'tap|' + t.id + '|run';
+        shownKey = key;
+        const title = t.mode === 'teams' ? 'Team-Jubel-Duell' : 'Jubel-Duell';
+        if(t.phase === 'done'){
+          if(t.mode === 'teams'){
+            const w = t.totals[0] === t.totals[1] ? -1 : t.totals[0] > t.totals[1] ? 0 : 1;
+            setMain(`<div class="center" style="display:flex; flex-direction:column;"><div class="sub">${w < 0 ? '🤝 Unentschieden!' : '🏆 Gewonnen hat'}</div>
+              <div class="buzz-name gradient-text">${w < 0 ? t.totals[0] + ' : ' + t.totals[1] : esc(t.teamNames[w])}</div>
+              <div class="sub">${t.totals[0]} : ${t.totals[1]} Tipper${w >= 0 ? ' · +50 Punkte für alle im Team' : ''}</div></div>`);
+          }else{
+            const top = t.top.slice(0, 3);
+            setMain(`<h1 class="big-title gradient-text">👏 ${title}</h1>
+              <div class="podium">${top.map((r, i) => `<div class="prow" style="animation-delay:${0.3 + i * 0.2}s">${['🥇', '🥈', '🥉'][i]} <b>${esc(r.name)}</b> <span class="muted">${r.n}× getippt</span><span class="pts">+${t.points[r.pid] || 0}</span></div>`).join('') || '<div class="sub">Niemand hat getippt 😅</div>'}</div>`);
+          }
+          if(wasRun){ confetti(); fanfare(); }
+        }else{
+          setMain(`<div class="qhead"><span>👏 ${title}</span><span id="tapLeft"></span></div>
+            <div class="tap-count" id="tapCount"></div><div id="tapBars"></div>`);
+          tapShownCount = null;
+        }
+      }
+      if(t.phase !== 'done') paintTap(true);
+    },
+
+    cloud(){
+      const c = S.cloud;
+      if(!c){ VIEWS.lobby(); return; }
+      const key = 'cloud|' + c.id;
+      if(shownKey !== key){
+        shownKey = key;
+        setMain(`<div class="qhead"><span>☁️ Wortwolke</span><span id="cloudPeople"></span></div>
+          <div class="qtext" style="margin-bottom:1vh;">${esc(c.question)}</div>
+          <div class="cloud" id="cloudBox"></div><div class="cloud-foot" id="cloudFoot"></div>`);
+        $('cloudBox').dataset.words = '';
+      }
+      $('cloudPeople').textContent = c.people + (c.people === 1 ? ' Person' : ' Leute');
+      $('cloudFoot').textContent = c.open ? '📱 Bis zu 3 Wörter per Handy schicken!' : '🔒 Einsendungen geschlossen';
+      const box = $('cloudBox');
+      const sig = JSON.stringify(c.words);
+      if(box.dataset.sig === sig) return;
+      box.dataset.sig = sig;
+      const seen = box.dataset.words ? box.dataset.words.split('\u0001') : [];
+      const max = Math.max(1, ...c.words.map(x => x.n));
+      // Große Wörter in die Mitte
+      const arranged = [];
+      c.words.forEach((x, i) => { if(i % 2) arranged.push(x); else arranged.unshift(x); });
+      const cols = ['var(--neon)', 'var(--neon2)', 'var(--gold)', 'var(--green)', '#a87bff', '#ff8a3d', 'var(--text)'];
+      const hash = (s) => { let h = 0; for(const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+      box.innerHTML = arranged.map(x => {
+        const r = x.n / max;
+        const size = (1.3 + 4.7 * Math.pow(r, 0.8)).toFixed(2);
+        return `<span style="font-size:${size}vw; color:${cols[hash(x.w) % cols.length]};${seen.includes(x.w) ? ' animation:none;' : ''}">${esc(x.w)}</span>`;
+      }).join('') || '<div class="sub">Noch keine Wörter – schick das erste! ☁️</div>';
+      box.dataset.words = c.words.map(x => x.w).join('\u0001');
+    },
+
     timer(){
       const t = S.timer;
       if(!t){ VIEWS.lobby(); return; }
@@ -573,8 +662,62 @@
     if(done && !timerDoneShown && (timerEnd || S.timer.left === 0)){ timerDoneShown = true; [0, 300, 600].forEach(d => setTimeout(() => beep(660, 0.25, 'sawtooth'), d)); }
     if(!done) timerDoneShown = false;
   }
+  // ---------- Jubel-Duell ----------
+  let tapShownCount = null;
+  function paintTap(withBars){
+    const t = S && S.tap;
+    const cnt = $('tapCount');
+    if(!t || !cnt || S.view !== 'tap' || t.phase === 'done') return;
+    let txt, cls = '';
+    if(t.phase === 'ready'){
+      txt = 'Handys bereit? 📱'; cls = 'small';
+    }else{
+      const startIn = receivedAt + t.startIn - Date.now();
+      if(startIn > 0){ txt = String(Math.ceil(startIn / 1000)); cls = 'go'; }
+      else if(startIn > -1200){ txt = 'LOS! 👏'; cls = 'go'; }
+      else{ txt = 'Tippen, tippen, tippen!'; cls = 'small'; }
+      const left = Math.max(0, receivedAt + t.left - Date.now());
+      $('tapLeft').textContent = startIn > 0 ? '' : '⏱️ ' + Math.ceil(left / 1000) + ' s';
+    }
+    if(txt !== tapShownCount){
+      tapShownCount = txt;
+      cnt.textContent = txt;
+      cnt.className = 'tap-count ' + cls + ' gradient-text';
+      if(/^\d$/.test(txt)) beep(660, 0.15, 'triangle');
+      else if(txt.startsWith('LOS')) beep(1040, 0.35, 'triangle');
+    }
+    if(!withBars) return;
+    const bars = $('tapBars');
+    if(t.mode === 'teams'){
+      const [a, b] = t.totals;
+      const names = [0, 1].map(i => t.top.filter(r => r.team === i).slice(0, 4).map(r => esc(r.name) + ' ' + r.n).join(' · '));
+      bars.innerHTML = `<div class="tug"><div class="r" style="flex-grow:${a + 1}">${esc(t.teamNames[0])} ${a}</div><div class="b" style="flex-grow:${b + 1}">${b} ${esc(t.teamNames[1])}</div></div>
+        <div class="tug-names"><span>${names[0]}</span><span style="text-align:right">${names[1]}</span></div>`;
+    }else{
+      const max = Math.max(1, ...t.top.map(r => r.n));
+      bars.innerHTML = t.top.length
+        ? '<div class="vbars">' + t.top.map((r, i) => `<div class="vbar${i === 0 && r.n ? ' win' : ''}"><i style="width:${r.n / max * 100}%"></i><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.name)}</span><span class="n">${r.n}</span></div>`).join('') + '</div>'
+        : `<div class="sub center" style="text-align:center">${t.phase === 'ready' ? 'Gleich so schnell wie möglich auf den Knopf tippen!' : 'Wer tippt am schnellsten?'}</div>`;
+    }
+  }
+
+  // ---------- Emoji-Reaktionen ----------
+  const REACTIONS = ['🎉', '❤️', '😂', '👏', '🔥', '🥂'];
+  function spawnReaction(e, name){
+    const box = $('reacts');
+    if(box.childElementCount > 40) return;
+    const el = document.createElement('div');
+    el.className = 'react';
+    el.style.left = (4 + Math.random() * 88) + 'vw';
+    el.style.setProperty('--sway', ((Math.random() - 0.5) * 16).toFixed(1) + 'vw');
+    el.innerHTML = `<b style="font-size:${(3.5 + Math.random() * 3).toFixed(1)}vw">${e}</b>${name ? '<small>' + esc(name) + '</small>' : ''}`;
+    el.addEventListener('animationend', () => el.remove());
+    box.appendChild(el);
+  }
+
   setInterval(() => {
     tickTimer();
+    paintTap(false);
     // Quiz-Countdown
     if(S && S.view === 'quiz' && S.quiz && S.quiz.phase === 'ask' && S.quiz.limit && S.quiz.left != null){
       const left = Math.max(0, receivedAt + S.quiz.left - Date.now());
@@ -582,7 +725,7 @@
       if(bar) bar.style.width = (left / (S.quiz.limit * 1000) * 100) + '%';
       if(lbl) lbl.textContent = '⏱️ ' + Math.ceil(left / 1000) + ' s';
     }
-  }, 200);
+  }, 100);
 
   // ---------- Vollbild, Maus ----------
   document.addEventListener('click', () => {
@@ -607,6 +750,9 @@
       gotState = true;
       S = state; receivedAt = Date.now();
       render();
+    },
+    onInput(name, d){
+      if(name === 'react' && S && S.reactions && REACTIONS.includes(d.e)) spawnReaction(d.e, String(d.name || '').slice(0, 30));
     },
     onFile(id){
       // Ein fehlendes Foto ist angekommen -> neu zeichnen
