@@ -31,6 +31,10 @@
     scrollbar-width:none;
   }
   nav::-webkit-scrollbar{ display:none; }
+  /* Am Laptop (Maus) oder auf breiten Bildschirmen: alle Reiter sichtbar, in mehreren Zeilen */
+  @media (hover:hover) and (pointer:fine), (min-width:700px){
+    nav{ flex-wrap:wrap; overflow-x:visible; }
+  }
   nav button{
     flex:none;
     border:1px solid var(--line); background:rgba(255,255,255,0.04); color:var(--muted);
@@ -1507,6 +1511,13 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.dataset.tab === b.dataset.tab));
     window.scrollTo(0, 0);
   });
+  // Mausrad schiebt die Reiter-Leiste seitlich, falls sie breiter als das Fenster ist
+  $('nav').addEventListener('wheel', (e) => {
+    const n = $('nav');
+    if(n.scrollWidth <= n.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    n.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
 
   $('showLobby').addEventListener('click', () => { H.view = 'lobby'; H.bigQr = false; pub(); });
   $('bigQr').addEventListener('click', () => { H.bigQr = !H.bigQr; pub(); });
