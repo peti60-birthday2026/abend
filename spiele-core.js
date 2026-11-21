@@ -10,7 +10,7 @@
   const ABLY_KEY = "IUC-Ig.qxmWMQ:chvGoEpWoIoa1DjOt7o2TM5FLzKUhlJqAJTGXAY8ECs";
   const BASE = "spiele-geburtstag-2026";
   const CHUNK = 45000;
-  const SPOTIFY_CLIENT_ID = "c1a5d3f7e8334f0ea49b7499c151d8d3";
+  const SPOTIFY_CLIENT_ID = "53f488e8f4cd4d788404de1ff4b9e95c";
 
   const Core = {};
   Core.WISH_CHANNEL = "playlist-geburtstag-2026";
@@ -172,7 +172,7 @@
       const res = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token.refresh, client_id: localStorage.getItem('np_sp_client') || SPOTIFY_CLIENT_ID })
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token.refresh, client_id: SPOTIFY_CLIENT_ID || localStorage.getItem('np_sp_client') })
       });
       const data = await res.json().catch(() => ({}));
       if(!res.ok || !data.access_token) return { error: 'Spotify-Anmeldung abgelaufen, bitte in der Anzeige neu verbinden.' };
