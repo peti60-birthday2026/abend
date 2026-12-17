@@ -88,6 +88,41 @@
   .wrap.with-reacts{ padding-bottom:calc(150px + env(safe-area-inset-bottom)); }
   .status{ text-align:center; font-size:0.88rem; min-height:1.2em; margin-top:10px; }
   .status.err{ color:var(--neon); } .status.ok{ color:var(--green); }
+  .actions{ position:fixed; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(448px, calc(100% - 32px)); z-index:10; display:flex; gap:8px; }
+  .actions .btn{ flex:1; padding:13px 10px; }
+  .actions #moreOpen{ flex:0 0 auto; padding:13px 16px; }
+  .menu{ display:grid; gap:8px; margin-top:8px; }
+  .menu button{ text-align:left; padding:14px; font-size:1.05rem; }
+  /* Reihenfolge-Quiz */
+  .ord{ display:grid; gap:8px; }
+  .ord button{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px; border-radius:14px; border:2px solid transparent; background:var(--panel); color:var(--text); font:600 1.02rem 'Space Grotesk', sans-serif; cursor:pointer; min-height:56px; }
+  .ord button .k{ flex:none; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.07); font:1.3rem 'Bebas Neue', sans-serif; }
+  .ord button.set{ border-color:var(--neon2); background:rgba(77,227,255,0.08); }
+  .ord button.set .k{ background:var(--neon2); color:#06222a; }
+  .ord .ok{ border-color:var(--green); } .ord .bad{ border-color:rgba(255,61,122,0.6); }
+  /* Duelle */
+  .duel-box{ text-align:center; }
+  .react-pad{ width:100%; aspect-ratio:1; max-height:58vh; border-radius:24px; border:none; color:#fff; font:2.6rem 'Bebas Neue', sans-serif; letter-spacing:0.05em; touch-action:manipulation; user-select:none; -webkit-user-select:none; cursor:pointer; }
+  .react-pad.wait{ background:#b3123e; } .react-pad.go{ background:#16a35f; } .react-pad.idle{ background:var(--panel); color:var(--muted); }
+  .meter{ height:28px; border-radius:999px; background:var(--panel); overflow:hidden; margin:16px 0 8px; }
+  .meter i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--green), var(--gold), var(--neon)); transition:width .1s; }
+  .arena{ position:relative; width:min(80vw, 320px); aspect-ratio:1; margin:10px auto; border-radius:50%; background:radial-gradient(circle, rgba(62,224,143,0.25) 0 18%, rgba(255,255,255,0.05) 18.5% 100%); border:2px solid var(--line); touch-action:none; }
+  .arena .ball{ position:absolute; width:12%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff, var(--gold)); transform:translate(-50%, -50%); left:50%; top:50%; box-shadow:0 6px 18px rgba(0,0,0,0.5); }
+  .arena.in{ border-color:var(--green); }
+  .mem{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .mem button{ aspect-ratio:3/4; border-radius:12px; border:none; font-size:2rem; background:linear-gradient(135deg, var(--neon), #7a2bff); cursor:pointer; color:transparent; touch-action:manipulation; }
+  .mem button.open, .mem button.done{ background:var(--panel); color:inherit; }
+  .mem button.done{ opacity:0.45; }
+  .big-time{ font:4.4rem 'Bebas Neue', sans-serif; text-align:center; line-height:1; margin:14px 0; }
+  /* Zeichnen */
+  .draw-wrap{ background:#fff; border-radius:14px; overflow:hidden; touch-action:none; }
+  .draw-wrap canvas{ display:block; width:100%; aspect-ratio:4/3; touch-action:none; }
+  .draw-tools{ display:flex; gap:8px; margin-top:8px; align-items:center; }
+  .draw-tools button{ width:38px; height:38px; border-radius:50%; border:3px solid transparent; cursor:pointer; }
+  .draw-tools button.on{ border-color:var(--text); }
+  .draw-tools .btn{ width:auto; height:auto; border-radius:12px; margin-left:auto; padding:8px 12px; border:1px solid var(--line); }
+  .forbid{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+  .forbid span{ background:rgba(255,61,122,0.16); border:1px solid rgba(255,61,122,0.5); border-radius:999px; padding:4px 10px; font-weight:600; text-decoration:line-through; }
 </style>
 </head>
 <body>
@@ -120,15 +155,24 @@
   <button data-e="🎉" aria-label="Party">🎉</button><button data-e="❤️" aria-label="Herz">❤️</button><button data-e="😂" aria-label="Lachen">😂</button>
   <button data-e="👏" aria-label="Applaus">👏</button><button data-e="🔥" aria-label="Feuer">🔥</button><button data-e="🥂" aria-label="Prost">🥂</button>
 </div>
-<button class="btn primary greet-btn hidden" id="greetOpen">💌 Gruß an die Wand schicken</button>
+<div class="actions hidden" id="actions">
+  <button class="btn primary" id="greetOpen">💌 Gruß an die Wand</button>
+  <button class="btn hidden" id="moreOpen" aria-label="Mehr">✨ Mehr</button>
+</div>
+
+<div class="overlay hidden" id="sheetOverlay">
+  <div class="sheet" id="sheet"></div>
+</div>
 
 <div class="overlay hidden" id="greetOverlay">
   <div class="sheet">
     <h2 class="gradient-text">Gruß an <span id="greetTo">Peti</span></h2>
     <p class="muted" style="margin:0 0 10px; font-size:0.9rem;">Erscheint nach kurzer Freigabe auf dem Beamer.</p>
+    <select id="greetChallenge" class="hidden" style="margin-bottom:10px;"></select>
     <textarea id="greetText" maxlength="200" placeholder="Alles Liebe zum 60.! …" style="min-height:100px;"></textarea>
     <div class="row" style="margin-top:10px;">
-      <label class="btn file-btn grow">📷 Foto hinzufügen<input type="file" id="greetPhoto" accept="image/*"></label>
+      <label class="btn file-btn grow">📷 Foto<input type="file" id="greetPhoto" accept="image/*"></label>
+      <label class="btn file-btn grow">🎥 Video<input type="file" id="greetVideo" accept="video/*"></label>
       <button class="btn" id="greetPhotoClear" style="display:none;">✕</button>
     </div>
     <div class="preview hidden" id="greetPreview"></div>
@@ -141,7 +185,8 @@
 </div>
 
 <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
-<script src="spiele-core.js"></script>
+<script src="spiele-core.js?v=20261217"></script>
+<script src="mitspielen-extras.js?v=20261217"></script>
 <script>
 (function(){
   const Core = window.SpieleCore;
@@ -168,7 +213,7 @@
   function showJoin(err){
     $('joinScreen').classList.remove('hidden');
     $('gameScreen').classList.add('hidden');
-    $('greetOpen').classList.add('hidden');
+    $('actions').classList.add('hidden');
     showReacts(false);
     $('codeInput').value = code ? Core.fmtCode(code) : '';
     $('nameInput').value = me.name || '';
@@ -178,7 +223,7 @@
   function showGame(){
     $('joinScreen').classList.add('hidden');
     $('gameScreen').classList.remove('hidden');
-    $('greetOpen').classList.remove('hidden');
+    $('actions').classList.remove('hidden');
     $('meName').textContent = me.name;
     render();
   }
@@ -221,7 +266,12 @@
     if(!mine && me.name && Date.now() - joinedAt > 4000) sendJoin();
     const fn = VIEWS[S.view] || VIEWS.lobby;
     fn();
+    $('moreOpen').classList.toggle('hidden', !menu.some(m => m.show()));
+    hooks.render.forEach(f => f());
   }
+  // Erweiterungen aus mitspielen-extras.js docken hier an
+  const hooks = { render: [], tick: [] };
+  const menu = [];
 
   const VIEWS = {
     lobby(){
@@ -242,7 +292,9 @@
         const meta = `<div class="qmeta"><span>${esc(z.title)}</span><span id="qleft"></span></div>`;
         if(z.phase === 'ask'){
           if(excluded){
-            setView(meta + waitMsg('🤫', 'Psst, das ist dein Wunsch!', 'Bei dieser Frage setzt du aus.'));
+            setView(meta + (z.mode === 'baby'
+              ? waitMsg('👶', 'Psst, das bist du!', 'Bei deinem eigenen Kinderfoto rätst du nicht mit.')
+              : waitMsg('🤫', 'Psst, das ist dein Wunsch!', 'Bei dieser Frage setzt du aus.')));
           }else if(z.type === 'mc'){
             const chosen = myAnswers[z.qid];
             setView(meta + `<div class="q">${esc(z.text)}</div>${z.img ? '<div class="muted" style="margin:-8px 0 12px;">📺 Schau dir das Foto auf dem Beamer an.</div>' : ''}
@@ -251,6 +303,8 @@
             if(!answered){
               $('view').querySelectorAll('.ans').forEach(b => b.addEventListener('click', () => answer(z.qid, parseInt(b.dataset.i, 10))));
             }
+          }else if(z.type === 'order'){
+            orderQuiz(meta, z, answered);
           }else{
             setView(meta + `<div class="q">${esc(z.text)}</div>${z.img ? '<div class="muted" style="margin:-8px 0 12px;">📺 Schau dir das Foto auf dem Beamer an.</div>' : ''}
               ${answered
@@ -273,12 +327,17 @@
           const mineV = z.mine ? z.mine[me.pid] : undefined;
           let h = meta + `<div class="q">${esc(z.text)}</div>`;
           if(excluded){
-            h += waitMsg('🎶', 'Dein Wunsch wurde erraten?', 'Schau auf den Beamer!');
+            h += z.mode === 'baby' ? waitMsg('👶', 'Haben sie dich erkannt?', 'Schau auf den Beamer!') : waitMsg('🎶', 'Dein Wunsch wurde erraten?', 'Schau auf den Beamer!');
           }else if(z.type === 'mc'){
             h += `<div class="result${pts ? ' good' : ''}">${pts
               ? `<div class="big-emoji">🎉</div><div class="msg">Richtig!</div><div class="pts">+${pts}</div>`
               : `<div class="big-emoji">${mineV == null ? '⏰' : '😅'}</div><div class="msg">${mineV == null ? 'Keine Antwort abgegeben' : 'Leider daneben'}</div>
                  <div class="muted" style="margin-top:8px;">Richtig war: <b style="color:var(--text)">${esc(z.options[z.correct])}</b></div>`}</div>`;
+          }else if(z.type === 'order'){
+            const mineO = Array.isArray(mineV) ? mineV : null;
+            h += `<div class="result${pts ? ' good' : ''}" style="margin-bottom:12px;">${mineO == null ? '<div class="msg">⏰ Keine Antwort abgegeben</div>' : `<div class="msg">${pts ? '🎉 ' : ''}${mineO.filter((x, i) => x === z.correctOrder[i]).length} von ${z.options.length} richtig</div>`}${pts ? `<div class="pts">+${pts}</div>` : ''}</div>
+              <div class="muted" style="margin-bottom:6px;">Richtige Reihenfolge:</div>
+              <div class="ord">${(z.correctOrder || []).map((oi, k) => `<button disabled class="${mineO ? (mineO[k] === oi ? 'ok' : 'bad') : ''}"><span class="k">${k + 1}</span><span>${esc(z.options[oi])}</span></button>`).join('')}</div>`;
           }else{
             h += `<div class="result${pts ? ' good' : ''}"><div class="muted">Lösung</div><div class="pts" style="color:var(--gold)">${z.answer == null ? '?' : fmt(z.answer)}</div>
               <div class="muted">${mineV == null ? 'Du hast nicht getippt.' : 'Dein Tipp: <b style="color:var(--text)">' + fmt(mineV) + '</b>'}</div>
@@ -373,37 +432,28 @@
     tap(){
       const t = S.tap;
       if(!t){ VIEWS.lobby(); return; }
-      const team = t.mode === 'teams' && t.teams ? t.teams[me.pid] : undefined;
-      const key = 'tap|' + t.id + '|' + t.phase + '|' + team;
+      const kind = t.kind || 'tap', D = Core.DUEL[kind] || Core.DUEL.tap;
+      const team = (t.mode === 'teams' || t.mode === 'tables') && t.teams ? t.teams[me.pid] : undefined;
+      const key = 'tap|' + t.id + '|' + t.phase + (t.phase === 'done' ? '|' + team : '');
       if(shownKey === key) return;
       shownKey = key;
-      if(tapLocal.id !== t.id) tapLocal = { id: t.id, n: 0, sent: 0 };
-      const teamTxt = team === 0 || team === 1 ? `<div class="msg" style="margin-bottom:8px;"><small>Du spielst für <b style="color:${team === 0 ? 'var(--neon)' : 'var(--neon2)'}">${esc(t.teamNames[team])}</b></small></div>` : '';
-      const meta = `<div class="qmeta"><span>👏 Jubel-Duell</span><span id="tapLeft"></span></div>`;
+      if(tapLocal.id !== t.id){ duelStop(); tapLocal = { id: t.id, kind, n: kind === 'tap' || kind === 'shake' ? 0 : null, sent: null, live: false, ended: false }; }
+      const meta = `<div class="qmeta"><span>${D.icon} ${esc(D.name)}</span><span id="tapLeft"></span></div>`;
       if(t.phase === 'done'){
+        duelStop();
         flushTap();
         const pts = (t.points || {})[me.pid] || 0;
-        let h = meta + `<div class="result${pts ? ' good' : ''}"><div class="big-emoji">${pts ? '🏆' : '👏'}</div>
-          <div class="msg">Du hast ${tapLocal.n}× getippt</div>${pts ? `<div class="pts">+${pts}</div>` : ''}</div>`;
-        if(t.mode === 'teams'){
-          const w = t.totals[0] === t.totals[1] ? -1 : t.totals[0] > t.totals[1] ? 0 : 1;
-          h += `<div class="msg" style="margin-top:14px;"><small>${w < 0 ? 'Unentschieden' : esc(t.teamNames[w]) + ' gewinnt'} · ${t.totals[0]} : ${t.totals[1]}</small></div>`;
+        const mineV = tapLocal.n;
+        let h = meta + `<div class="result${pts ? ' good' : ''}"><div class="big-emoji">${pts ? '🏆' : D.icon}</div>
+          <div class="msg">${mineV == null || (kind === 'tap' || kind === 'shake') && !mineV ? 'Kein Ergebnis' : 'Dein Ergebnis: ' + Core.fmtDuel(kind, mineV)}</div>${pts ? `<div class="pts">+${pts}</div>` : ''}</div>`;
+        if((t.mode === 'teams' || t.mode === 'tables') && t.totals){
+          h += `<div class="msg" style="margin-top:14px;"><small>${t.winner == null ? 'Unentschieden' : esc(t.teamNames[t.winner]) + ' gewinnt'} · ${t.totals.map(v => Core.fmtDuel(kind, v)).join(' : ')}</small></div>`;
         }
         setView(h);
         if(pts) vibrate([60, 60, 120]);
       }else{
-        setView(meta + teamTxt + `<button class="tap${team === 0 || team === 1 ? ' team' + team : ''}" id="tapBtn" disabled><span class="n" id="tapN">${tapLocal.n}</span><span id="tapLbl">Gleich …</span></button>
-          <div class="msg"><small id="tapHint">${t.phase === 'ready' ? 'Wenn es losgeht: so schnell wie möglich tippen!' : ''}</small></div>`);
-        const btn = $('tapBtn');
-        btn.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          if(btn.disabled) return;
-          tapLocal.n++;
-          $('tapN').textContent = tapLocal.n;
-          btn.classList.add('hit');
-          setTimeout(() => btn.classList.remove('hit'), 70);
-          if(tapLocal.n % 5 === 0) vibrate(15);
-        });
+        setView(meta + '<div id="teamTxt"></div><div class="duel-box" id="duelBox"></div><div class="msg"><small id="tapHint"></small></div>');
+        duelSetup(kind, t);
         updateTap();
       }
     },
@@ -442,18 +492,33 @@
       const t = S.timer;
       if(!t){ VIEWS.lobby(); return; }
       const isMe = t.performer && t.performer.pid === me.pid;
-      const key = 'timer|' + t.tid + '|' + isMe;
+      const draws = isMe && t.secret && (t.kind === 'drawing' || (t.kind === 'activity' && t.mode === 'Zeichnen'));
+      const key = 'timer|' + t.tid + '|' + isMe + '|' + (t.secret || '');
       if(shownKey !== key){
         shownKey = key;
-        if(isMe && t.secret){
-          setView(`<div class="secret"><div class="muted">🤫 Nur du siehst das!</div><div class="term gradient-text">${esc(t.secret)}</div>
-            <div>${t.kind === 'pantomime' ? 'Stell es dar – ohne Worte!' : 'Zeichne es – ohne Worte und Buchstaben!'}</div></div>
-            <div class="countdown" id="tnum"></div>`);
+        const LABEL = { challenge: '⏱️ Challenge', pantomime: '🎭 Pantomime', drawing: '✏️ Montagsmaler', whoami: '🤔 Wer bin ich?', tabu: '🚫 Tabu', activity: '🎲 Activity', dancestop: '💃 Tanz-Stopp' };
+        const HOW = { pantomime: 'Stell es dar – ohne Worte!', drawing: 'Zeichne es – ohne Worte und Buchstaben!', tabu: 'Erkläre es – ohne diese Wörter:', Zeichnen: 'Zeichne es – ohne Worte und Buchstaben!', Darstellen: 'Stell es dar – ohne Worte!', 'Erklären': 'Erkläre es mit Worten – aber ohne den Begriff!' };
+        const head = `<div class="qmeta"><span>${LABEL[t.kind] || '⏲️ Timer'}</span><span></span></div>`;
+        if(t.kind === 'whoami' && t.secret){
+          setView(head + (isMe
+            ? waitMsg('🙈', 'Du bist dran!', 'Alle anderen sehen, wer du bist. Stell Ja/Nein-Fragen, bis du es weißt!')
+            : `<div class="secret"><div class="muted">🤫 ${esc(t.performer.name)} darf das nicht sehen!</div><div class="term gradient-text">${esc(t.secret)}</div><div>Beantworte nur mit Ja oder Nein.</div></div>`)
+            + '<div class="countdown" id="tnum"></div>');
+          if(isMe) vibrate([100, 50, 100]);
+        }else if(isMe && t.secret){
+          const how = t.kind === 'activity' ? HOW[t.mode] : HOW[t.kind];
+          setView(`<div class="secret"><div class="muted">🤫 Nur du siehst das!${t.kind === 'activity' && t.mode ? ' · ' + esc(t.mode) : ''}</div><div class="term gradient-text">${esc(t.secret)}</div>
+            <div>${how || ''}</div>${t.forbidden ? `<div class="forbid">${t.forbidden.map(w => '<span>' + esc(w) + '</span>').join('')}</div>` : ''}</div>
+            ${draws ? drawHtml() : ''}<div class="countdown" id="tnum"></div>`);
+          if(draws) drawStart(t);
           vibrate([100, 50, 100]);
+        }else if(t.kind === 'dancestop'){
+          setView(head + '<div class="big-emoji" id="dsEmoji" style="font-size:6rem;">💃</div><div class="msg" id="dsMsg">Tanzt!</div><div class="countdown" id="tnum"></div>');
         }else{
-          setView(`<div class="qmeta"><span>${t.kind === 'challenge' ? '⏱️ Challenge' : t.kind === 'pantomime' ? '🎭 Pantomime' : t.kind === 'drawing' ? '✏️ Montagsmaler' : '⏲️ Timer'}</span><span></span></div>
-            <div class="msg">${esc(t.title)}${t.desc ? '<small>' + esc(t.desc) + '</small>' : ''}</div>
+          const verb = t.kind === 'activity' && t.mode ? ' (' + esc(t.mode) + ')' : '';
+          setView(head + `<div class="msg">${esc(t.title)}${verb}${t.desc ? '<small>' + esc(t.desc) + '</small>' : ''}</div>
             ${t.performer ? `<div class="msg" style="margin-top:14px;"><small>Dran ist <b style="color:var(--gold)">${esc(t.performer.name)}</b>${t.secret ? ' – rate mit!' : ''}</small></div>` : ''}
+            ${(t.kind === 'drawing' || t.mode === 'Zeichnen') && t.performer ? '<div class="muted" style="text-align:center; margin-top:10px;">📺 Die Zeichnung erscheint live auf dem Beamer.</div>' : ''}
             <div class="countdown" id="tnum"></div>`);
         }
       }
@@ -482,6 +547,29 @@
     }
   };
 
+  // Reihenfolge-Frage: Antworten nacheinander antippen
+  const orderPick = {};
+  function orderQuiz(meta, z, answered){
+    const pick = orderPick[z.qid] = orderPick[z.qid] || [];
+    const done = answered ? (myAnswers[z.qid] || pick) : pick;
+    const paint = () => {
+      const cur = answered ? done : pick;
+      setView(meta + `<div class="q">${esc(z.text)}</div>
+        <div class="muted" style="margin:-8px 0 12px;">${answered ? 'Deine Reihenfolge ist gespeichert ✓' : 'Tippe die Antworten in der richtigen Reihenfolge an.'}</div>
+        <div class="ord">${z.options.map((o, i) => { const k = cur.indexOf(i); return `<button data-i="${i}" class="${k >= 0 ? 'set' : ''}"${answered ? ' disabled' : ''}><span class="k">${k >= 0 ? k + 1 : ''}</span><span>${esc(o)}</span></button>`; }).join('')}</div>
+        ${answered ? '' : `<div class="row" style="margin-top:12px;"><button class="btn grow" id="ordReset">↺ Neu</button><button class="btn primary grow" id="ordSend"${pick.length === z.options.length ? '' : ' disabled'}>Abschicken</button></div>`}`);
+      if(answered) return;
+      $('view').querySelectorAll('.ord button').forEach(b => b.addEventListener('click', () => {
+        const i = parseInt(b.dataset.i, 10), k = pick.indexOf(i);
+        if(k >= 0) pick.splice(k, 1); else pick.push(i);
+        vibrate(20); paint();
+      }));
+      $('ordReset').addEventListener('click', () => { pick.length = 0; paint(); });
+      $('ordSend').addEventListener('click', () => { if(pick.length === z.options.length) answer(z.qid, pick.slice()); });
+    };
+    paint();
+  }
+
   function answer(qid, value){
     myAnswers[qid] = value;
     const keys = Object.keys(myAnswers);
@@ -503,7 +591,68 @@
     if(!el || !S.timer) return;
     const t = S.timer;
     const left = t.running ? Math.max(0, receivedAt + t.left - Date.now()) : t.left;
+    if(t.kind === 'dancestop'){
+      // Tanz-Stopp: Restzeit bleibt geheim
+      const stop = left <= 0;
+      el.textContent = '';
+      const m = $('dsMsg'), e = $('dsEmoji');
+      if(m){ m.textContent = stop ? 'STOPP! Einfrieren! 🧊' : t.running ? 'Tanzt, bis die Musik stoppt!' : 'Gleich geht\'s los …'; }
+      if(e){ e.textContent = stop ? '🧊' : '💃'; }
+      if(stop && dsBuzzed !== t.tid){ dsBuzzed = t.tid; vibrate([300, 100, 300]); }
+      return;
+    }
     el.textContent = left <= 0 ? '⏰ Zeit!' : fmtTime(left);
+  }
+
+  let dsBuzzed = null;
+
+  // ---------- Montagsmaler: Zeichnung live an den Beamer ----------
+  let drawState = null;
+  function drawHtml(){
+    const cols = ['#111111', '#e0245e', '#1d6fb8', '#16a35f', '#f5a400'];
+    return `<div class="draw-wrap" style="margin-top:12px;"><canvas id="drawCv" width="640" height="480"></canvas></div>
+      <div class="draw-tools">${cols.map((c, i) => `<button data-c="${c}" style="background:${c}" class="${i ? '' : 'on'}" aria-label="Farbe"></button>`).join('')}
+      <button data-c="#ffffff" style="background:#fff" aria-label="Radierer"></button><button class="btn" id="drawClear">🗑 Neu</button></div>`;
+  }
+  function drawStart(t){
+    if(drawState && drawState.tid !== t.tid){ clearInterval(drawState.iv); drawState = null; }
+    const cv = $('drawCv'), ctx = cv.getContext('2d');
+    const old = drawState && drawState.img;
+    drawState = drawState || { tid: t.tid, seq: 0, dirty: false, sending: false, color: '#111111' };
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    if(old){ const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0); im.src = old; }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let last = null;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * cv.width, y: (e.clientY - r.top) / r.height * cv.height }; };
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); last = pos(e); ctx.beginPath(); ctx.fillStyle = drawState.color; ctx.arc(last.x, last.y, (drawState.color === '#ffffff' ? 18 : 5), 0, Math.PI * 2); ctx.fill(); drawState.dirty = true; });
+    cv.addEventListener('pointermove', (e) => {
+      if(!last) return;
+      const p = pos(e);
+      ctx.strokeStyle = drawState.color; ctx.lineWidth = drawState.color === '#ffffff' ? 36 : 10;
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p; drawState.dirty = true;
+    });
+    ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { last = null; }));
+    document.querySelectorAll('.draw-tools button[data-c]').forEach(b => b.addEventListener('click', () => {
+      drawState.color = b.dataset.c;
+      document.querySelectorAll('.draw-tools button[data-c]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    $('drawClear').addEventListener('click', () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); drawState.dirty = true; });
+    clearInterval(drawState.iv);
+    drawState.iv = setInterval(async () => {
+      const t2 = S && S.timer;
+      if(!t2 || t2.tid !== drawState.tid || !$('drawCv')){ clearInterval(drawState.iv); return; }
+      if(!drawState.dirty || drawState.sending || !conn) return;
+      drawState.dirty = false; drawState.sending = true;
+      try{
+        const data = $('drawCv').toDataURL('image/jpeg', 0.6);
+        drawState.img = data;
+        const id = 'draw_' + drawState.tid + '_' + (++drawState.seq);
+        await conn.sendFile(id, data);
+        conn.input('draw', { id, tid: drawState.tid, pid: me.pid });
+      }catch(e){ drawState.dirty = true; }
+      drawState.sending = false;
+    }, 1500);
   }
   setInterval(() => {
     if(!S) return;
@@ -511,32 +660,327 @@
     if(S.view === 'timer') updateTimer();
   }, 250);
 
-  // ---------- Jubel-Duell ----------
-  let tapLocal = { id: null, n: 0, sent: 0 };
+  // ---------- Handy-Duelle ----------
+  let tapLocal = { id: null, n: 0, sent: null };
+  let duelRun = null;
   const myWords = {};
   function flushTap(){
-    if(!conn || !tapLocal.id || tapLocal.n === tapLocal.sent) return;
+    if(!conn || !tapLocal.id || tapLocal.n == null || tapLocal.n === tapLocal.sent) return;
     tapLocal.sent = tapLocal.n;
     conn.input('tap', { pid: me.pid, id: tapLocal.id, n: tapLocal.n });
   }
+  function duelStop(){
+    if(duelRun && duelRun.stop){ try{ duelRun.stop(); }catch(e){} }
+    duelRun = null;
+    micClose();
+  }
+  function duelSetup(kind, t){
+    if(duelRun && duelRun.stop){ try{ duelRun.stop(); }catch(e){} }
+    duelRun = (DUELS[kind] || DUELS.tap)($('duelBox'), t);
+  }
+  function hint(txt){ const el = $('tapHint'); if(el && el.textContent !== txt) el.textContent = txt; }
+  function teamHtml(t){
+    const team = t.teams ? t.teams[me.pid] : undefined;
+    if(team == null || t.teamNames[team] == null || (t.mode !== 'teams' && t.mode !== 'tables')) return '';
+    const col = t.mode === 'teams' ? (team === 0 ? 'var(--neon)' : 'var(--neon2)') : 'var(--gold)';
+    return `<div class="msg" style="margin-bottom:8px;"><small>Du spielst für <b style="color:${col}">${esc(t.teamNames[team])}</b></small></div>`;
+  }
+  const READY_HINT = {
+    tap: 'Wenn es losgeht: so schnell wie möglich tippen!',
+    shake: 'Handy gut festhalten und so wild wie möglich schütteln!',
+    loud: 'Wenn es losgeht: so laut jubeln, wie du kannst! 📣',
+    reaction: 'Warte auf Grün – dann sofort tippen! Mehrere Runden, die beste zählt.',
+    stop10: 'Starte die Uhr und stoppe genau bei 10 Sekunden – ab 3 Sekunden wird die Uhr unsichtbar!',
+    balance: 'Halte die Kugel durch Neigen des Handys in der grünen Mitte!',
+    memory: 'Finde alle Paare so schnell wie möglich!'
+  };
   function updateTap(){
-    const t = S && S.tap, btn = $('tapBtn');
-    if(!t || !btn || S.view !== 'tap') return;
-    if(t.phase !== 'run'){ btn.disabled = true; return; }
+    const t = S && S.tap;
+    if(!t || S.view !== 'tap' || !$('duelBox') || t.phase === 'done') return;
+    const tt = $('teamTxt'), th = teamHtml(t);
+    if(tt && tt.dataset.h !== th){ tt.dataset.h = th; tt.innerHTML = th; }
+    const kind = t.kind || 'tap';
+    if(t.phase !== 'run'){
+      hint(READY_HINT[kind] || '');
+      if(duelRun) duelRun.tick({ ready: true, startIn: 1, left: 1, live: false, t });
+      return;
+    }
     const startIn = receivedAt + t.startIn - Date.now();
     const left = receivedAt + t.left - Date.now();
     const live = startIn <= 0 && left > 0;
-    if(btn.disabled === live){
-      btn.disabled = !live;
-      if(live) vibrate(120);
-    }
-    $('tapLbl').textContent = startIn > 0 ? 'Gleich … ' + Math.ceil(startIn / 1000) : live ? 'TIPP!' : 'Zeit!';
+    if(live && !tapLocal.live){ tapLocal.live = true; vibrate(120); }
     $('tapLeft').textContent = startIn > 0 ? '' : '⏱️ ' + Math.ceil(Math.max(0, left) / 1000) + ' s';
-    $('tapHint').textContent = live ? 'Schneller, schneller! 🔥' : startIn > 0 ? 'Gleich geht\'s los …' : 'Ergebnis kommt gleich!';
-    if(!live && startIn <= 0) flushTap();
+    if(startIn > 0) hint('Gleich geht\'s los … ' + Math.ceil(startIn / 1000));
+    if(duelRun) duelRun.tick({ ready: false, startIn, left, live, t });
+    if(startIn <= 0 && left <= 0){
+      if(!tapLocal.ended){ tapLocal.ended = true; if(duelRun && duelRun.end) duelRun.end(); micClose(); }
+      hint('Zeit! Ergebnis kommt gleich …');
+      flushTap();
+    }
   }
   setInterval(() => { if(S && S.view === 'tap') updateTap(); }, 100);
   setInterval(flushTap, 400);
+
+  // Sensoren (iOS fragt nur nach einem Tipp)
+  async function askSensor(type){
+    const E = type === 'motion' ? window.DeviceMotionEvent : window.DeviceOrientationEvent;
+    if(!E) return false;
+    if(typeof E.requestPermission === 'function'){
+      try{ return (await E.requestPermission()) === 'granted'; }catch(e){ return false; }
+    }
+    return true;
+  }
+  const needsSensorTap = (type) => { const E = type === 'motion' ? window.DeviceMotionEvent : window.DeviceOrientationEvent; return !!(E && typeof E.requestPermission === 'function'); };
+  let mic = null;
+  async function micOpen(){
+    if(mic) return mic;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ctx.createAnalyser(); an.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(an);
+      mic = { stream, ctx, an, buf: new Float32Array(an.fftSize) };
+      return mic;
+    }catch(e){ return null; }
+  }
+  function micLevel(){
+    if(!mic) return 0;
+    mic.an.getFloatTimeDomainData(mic.buf);
+    let s = 0; for(let i = 0; i < mic.buf.length; i++) s += mic.buf[i] * mic.buf[i];
+    return Math.min(100, Math.round(Math.sqrt(Math.sqrt(s / mic.buf.length)) * 170));
+  }
+  function micClose(){
+    if(!mic) return;
+    try{ mic.stream.getTracks().forEach(tr => tr.stop()); mic.ctx.close(); }catch(e){}
+    mic = null;
+  }
+
+  const DUELS = {
+    tap(box){
+      box.innerHTML = `<button class="tap" id="tapBtn" disabled><span class="n" id="tapN">${tapLocal.n || 0}</span><span id="tapLbl">Gleich …</span></button>`;
+      const btn = $('tapBtn');
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if(btn.disabled) return;
+        tapLocal.n++;
+        $('tapN').textContent = tapLocal.n;
+        btn.classList.add('hit');
+        setTimeout(() => btn.classList.remove('hit'), 70);
+        if(tapLocal.n % 5 === 0) vibrate(15);
+      });
+      return {
+        tick(s){
+          btn.disabled = !s.live;
+          const team = s.t.mode === 'teams' && s.t.teams ? s.t.teams[me.pid] : undefined;
+          btn.className = 'tap' + (team === 0 || team === 1 ? ' team' + team : '');
+          $('tapLbl').textContent = s.ready || s.startIn > 0 ? 'Gleich …' : s.live ? 'TIPP!' : 'Zeit!';
+          if(s.live) hint('Schneller, schneller! 🔥');
+        }
+      };
+    },
+
+    shake(box){
+      box.innerHTML = `<div class="big-emoji">🫨</div><div class="big-time" id="shN">${tapLocal.n || 0}</div>
+        <button class="btn primary block hidden" id="shPerm" style="padding:14px;">📳 Bewegungssensor freigeben</button>
+        <button class="tap hidden" id="shTap" style="width:min(56vw,220px);"><span>Tippen</span></button>`;
+      let live = false, last = 0, gotEvent = false, liveSince = 0;
+      if(needsSensorTap('motion') && !window._motionOk) $('shPerm').classList.remove('hidden');
+      $('shPerm').addEventListener('click', async () => { window._motionOk = await askSensor('motion'); $('shPerm').classList.toggle('hidden', !!window._motionOk); });
+      const count = () => { tapLocal.n++; $('shN').textContent = tapLocal.n; if(tapLocal.n % 4 === 0) vibrate(10); };
+      const onMotion = (e) => {
+        const a = e.accelerationIncludingGravity || e.acceleration;
+        if(!a || a.x == null) return;
+        gotEvent = true;
+        if(!live) return;
+        const m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+        const now = Date.now();
+        if(Math.abs(m - 9.81) > 11 && now - last > 130){ last = now; count(); }
+      };
+      window.addEventListener('devicemotion', onMotion);
+      $('shTap').addEventListener('pointerdown', (e) => { e.preventDefault(); const now = Date.now(); if(live && now - last > 130){ last = now; count(); } });
+      return {
+        tick(s){
+          if(s.live && !live) liveSince = Date.now();
+          live = s.live;
+          // Kein Sensor (z. B. am Laptop)? Dann zählt Tippen
+          if(live && !gotEvent && Date.now() - liveSince > 1500) $('shTap').classList.remove('hidden');
+          if(live) hint(gotEvent ? 'Schütteln, schütteln, schütteln! 🔥' : 'Kein Sensor gefunden – tippe so schnell du kannst!');
+        },
+        stop(){ window.removeEventListener('devicemotion', onMotion); }
+      };
+    },
+
+    loud(box){
+      box.innerHTML = `<div class="big-emoji">📣</div><div class="meter"><i id="ldBar"></i></div>
+        <div class="big-time" id="ldAvg">${tapLocal.n != null ? tapLocal.n + ' %' : '–'}</div><div class="muted">Durchschnitt</div>
+        <button class="btn primary block${mic ? ' hidden' : ''}" id="ldPerm" style="padding:14px; margin-top:12px;">🎤 Mikrofon freigeben</button>
+        <div class="status err" id="ldErr"></div>`;
+      let sum = 0, cnt = 0, asked = false;
+      const ask = async () => { asked = true; const m = await micOpen(); $('ldPerm') && $('ldPerm').classList.toggle('hidden', !!m); if(!m && $('ldErr')) $('ldErr').textContent = 'Kein Mikrofon-Zugriff – bitte im Browser erlauben.'; };
+      $('ldPerm').addEventListener('click', ask);
+      return {
+        tick(s){
+          if(s.live && !mic && !asked) ask();
+          const lv = micLevel();
+          const bar = $('ldBar'); if(bar) bar.style.width = lv + '%';
+          if(s.live && mic){
+            sum += lv; cnt++;
+            tapLocal.n = Math.round(sum / cnt);
+            $('ldAvg').textContent = tapLocal.n + ' %';
+            hint(lv > 70 ? 'JAAA! 🔥🔥🔥' : 'Lauter! LAUTER! 📣');
+          }else if(s.live){
+            hint('Ohne Mikrofon geht es nicht – oben „Mikrofon freigeben“ tippen.');
+          }
+        }
+      };
+    },
+
+    reaction(box){
+      box.innerHTML = `<button class="react-pad idle" id="rpad">Gleich …</button><div class="msg" style="margin-top:10px;"><small id="rbest">${tapLocal.n ? 'Bestzeit: ' + tapLocal.n + ' ms' : ''}</small></div>`;
+      const pad = $('rpad');
+      let live = false, phase = 'idle', goAt = 0, timer = null;
+      const round = () => {
+        clearTimeout(timer);
+        if(!live) return;
+        phase = 'wait'; pad.className = 'react-pad wait'; pad.textContent = 'Warten …';
+        timer = setTimeout(() => { if(!live) return; phase = 'go'; goAt = performance.now(); pad.className = 'react-pad go'; pad.textContent = 'JETZT!'; vibrate(30); }, 1200 + Math.random() * 2600);
+      };
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if(!live) return;
+        if(phase === 'wait'){
+          clearTimeout(timer); phase = 'pause'; pad.className = 'react-pad idle'; pad.textContent = 'Zu früh! 🙈';
+          timer = setTimeout(round, 1100);
+        }else if(phase === 'go'){
+          const ms = Math.round(performance.now() - goAt);
+          phase = 'pause';
+          if(ms >= 80 && (tapLocal.n == null || ms < tapLocal.n)) tapLocal.n = ms;
+          pad.className = 'react-pad idle'; pad.textContent = ms + ' ms';
+          $('rbest').textContent = 'Bestzeit: ' + tapLocal.n + ' ms';
+          timer = setTimeout(round, 1000);
+        }
+      });
+      return {
+        tick(s){
+          if(s.live && !live){ live = true; round(); }
+          if(!s.live && live){ live = false; clearTimeout(timer); pad.className = 'react-pad idle'; pad.textContent = 'Zeit!'; }
+          if(s.live) hint('Tippe, sobald es grün wird!');
+        },
+        stop(){ live = false; clearTimeout(timer); }
+      };
+    },
+
+    stop10(box){
+      box.innerHTML = `<div class="big-time" id="s10">0,0</div><button class="btn primary block" id="s10b" style="padding:18px; font-size:1.3rem;" disabled>▶ Start</button><div class="msg" style="margin-top:12px;"><small id="s10r"></small></div>`;
+      let startAt = 0, done = tapLocal.n != null, live = false;
+      if(done){ $('s10b').classList.add('hidden'); $('s10r').textContent = 'Abweichung: ' + Core.fmtDuel('stop10', tapLocal.n); $('s10').textContent = '✓'; }
+      $('s10b').addEventListener('click', () => {
+        if(!live || done) return;
+        if(!startAt){ startAt = performance.now(); $('s10b').textContent = '⏹ Stopp!'; vibrate(30); return; }
+        const el = performance.now() - startAt;
+        done = true;
+        tapLocal.n = Math.round(Math.abs(el - 10000));
+        $('s10').textContent = (el / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        $('s10b').classList.add('hidden');
+        $('s10r').textContent = tapLocal.n < 100 ? 'WOW! Fast perfekt 🎯' : 'Abweichung: ' + Core.fmtDuel('stop10', tapLocal.n);
+        vibrate([40, 40, 80]);
+        flushTap();
+      });
+      return {
+        tick(s){
+          live = s.live;
+          $('s10b').disabled = !s.live || done;
+          if(startAt && !done){
+            const el = performance.now() - startAt;
+            $('s10').textContent = el < 3000 ? (el / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '? ? ?';
+          }
+          if(s.live && !done) hint(startAt ? 'Zähl im Kopf mit … und bei 10 stoppen!' : 'Tippe auf Start, wenn du bereit bist.');
+          if(done && s.live) hint('Warte auf die anderen …');
+        }
+      };
+    },
+
+    balance(box){
+      box.innerHTML = `<div class="arena" id="arena"><div class="ball" id="ball"></div></div><div class="big-time" id="balT" style="font-size:2.6rem;">${Core.fmtDuel('balance', tapLocal.n || 0)}</div>
+        <button class="btn primary block hidden" id="balPerm" style="padding:14px;">📱 Neigungssensor freigeben</button>`;
+      if(needsSensorTap('orientation') && !window._orientOk) $('balPerm').classList.remove('hidden');
+      $('balPerm').addEventListener('click', async () => { window._orientOk = await askSensor('orientation'); $('balPerm').classList.toggle('hidden', !!window._orientOk); });
+      let x = 0, y = 0, vx = 0, vy = 0, wx = 0, wy = 0, tilt = null, base = null, finger = null, live = false, lastT = 0, raf = 0, inside = 0;
+      const arena = $('arena'), ball = $('ball');
+      const onOri = (e) => { if(e.beta == null) return; tilt = { b: e.beta, g: e.gamma }; if(!base) base = { b: e.beta, g: e.gamma }; };
+      window.addEventListener('deviceorientation', onOri);
+      const fingerAt = (e) => { const r = arena.getBoundingClientRect(); finger = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }; };
+      arena.addEventListener('pointerdown', (e) => { arena.setPointerCapture(e.pointerId); fingerAt(e); });
+      arena.addEventListener('pointermove', (e) => { if(finger) fingerAt(e); });
+      arena.addEventListener('pointerup', () => { finger = null; });
+      const step = (now) => {
+        raf = requestAnimationFrame(step);
+        const dt = Math.min(50, now - (lastT || now)); lastT = now;
+        if(!live) return;
+        // Leichter „Wind“ schubst die Kugel, man muss gegensteuern
+        wx += (Math.random() - 0.5) * 0.000005 * dt; wy += (Math.random() - 0.5) * 0.000005 * dt;
+        wx *= 0.99; wy *= 0.99;
+        let ax = wx, ay = wy;
+        if(tilt && base){ ax += (tilt.g - base.g) * 0.000003 * dt; ay += (tilt.b - base.b) * 0.000003 * dt; }
+        else if(finger){ ax += (finger.x - x) * 0.00008 * dt; ay += (finger.y - y) * 0.00008 * dt; }
+        vx = (vx + ax) * 0.97; vy = (vy + ay) * 0.97;
+        x += vx * dt * 0.05; y += vy * dt * 0.05;
+        const d = Math.hypot(x, y);
+        if(d > 0.44){ x *= 0.44 / d; y *= 0.44 / d; vx *= -0.3; vy *= -0.3; }
+        const isIn = Math.hypot(x, y) < 0.18 - 0.06;
+        arena.classList.toggle('in', isIn);
+        if(isIn){ inside += dt; tapLocal.n = Math.round(inside); }
+        ball.style.left = (50 + x * 100) + '%'; ball.style.top = (50 + y * 100) + '%';
+        $('balT').textContent = Core.fmtDuel('balance', inside);
+      };
+      raf = requestAnimationFrame(step);
+      return {
+        tick(s){
+          if(s.live && !live){ base = tilt ? { b: tilt.b, g: tilt.g } : null; inside = tapLocal.n || 0; }
+          live = s.live;
+          if(s.live) hint(tilt ? 'Ganz ruhig … neigen, um die Kugel zu steuern' : 'Kein Sensor? Halte den Finger auf die Scheibe und führe die Kugel.');
+        },
+        stop(){ cancelAnimationFrame(raf); window.removeEventListener('deviceorientation', onOri); }
+      };
+    },
+
+    memory(box){
+      const pool = ['🎂', '🥂', '🎁', '🎈', '🎶', '🌹', '🍰', '⭐', '🍾', '💃'];
+      const pairs = Core.shuffle(pool).slice(0, 6);
+      const cards = Core.shuffle(pairs.concat(pairs));
+      box.innerHTML = `<div class="big-time" id="memT" style="font-size:2.6rem;">${tapLocal.n ? Core.fmtDuel('memory', tapLocal.n) : '0,0 s'}</div><div class="mem" id="mem">${cards.map((c, i) => `<button data-i="${i}" disabled>${c}</button>`).join('')}</div>`;
+      let live = false, startAt = 0, open = [], found = 0, busy = false, done = tapLocal.n != null;
+      const btns = Array.from(box.querySelectorAll('.mem button'));
+      if(done) btns.forEach(b => b.classList.add('done', 'open'));
+      btns.forEach(b => b.addEventListener('click', () => {
+        if(!live || done || busy || b.classList.contains('open')) return;
+        b.classList.add('open'); open.push(b); vibrate(10);
+        if(open.length < 2) return;
+        const [a, c] = open;
+        if(a.textContent === c.textContent){
+          a.classList.add('done'); c.classList.add('done'); open = []; found++;
+          if(found === 6){
+            done = true;
+            tapLocal.n = Math.round(performance.now() - startAt);
+            $('memT').textContent = Core.fmtDuel('memory', tapLocal.n);
+            vibrate([40, 40, 80]); flushTap();
+          }
+        }else{
+          busy = true;
+          setTimeout(() => { a.classList.remove('open'); c.classList.remove('open'); open = []; busy = false; }, 650);
+        }
+      }));
+      return {
+        tick(s){
+          if(s.live && !live){ startAt = performance.now(); btns.forEach(b => { b.disabled = false; }); }
+          live = s.live;
+          if(!s.live) btns.forEach(b => { b.disabled = true; });
+          if(live && !done) $('memT').textContent = Core.fmtDuel('memory', performance.now() - startAt);
+          if(s.live) hint(done ? 'Geschafft! Warte auf die anderen …' : 'Finde alle 6 Paare!');
+        }
+      };
+    }
+  };
 
   // ---------- Emoji-Reaktionen ----------
   let lastReact = 0;
@@ -553,8 +997,16 @@
   });
 
   // ---------- Gruß ----------
-  let greetImg = null;
+  let greetImg = null, greetVid = null;
   function openGreet(){
+    const ch = S && S.features && S.features.photoch;
+    const sel = $('greetChallenge');
+    sel.classList.toggle('hidden', !(ch && ch.length));
+    if(ch && ch.length){
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">📸 Foto-Challenge wählen (optional)</option>' + ch.map(c => `<option>${esc(c)}</option>`).join('');
+      sel.value = ch.includes(cur) ? cur : '';
+    }
     $('greetOverlay').classList.remove('hidden');
     $('greetStatus').textContent = ''; $('greetStatus').className = 'status';
     setTimeout(() => $('greetText').focus(), 50);
@@ -568,6 +1020,7 @@
     $('greetStatus').textContent = 'Foto wird vorbereitet …'; $('greetStatus').className = 'status';
     try{
       greetImg = await Core.compressImage(f, 1000, 0.72);
+      greetVid = null;
       $('greetPreview').innerHTML = '<img src="' + greetImg + '" alt="">';
       $('greetPreview').classList.remove('hidden');
       $('greetPhotoClear').style.display = '';
@@ -578,23 +1031,47 @@
     }
     e.target.value = '';
   });
+  $('greetVideo').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!f) return;
+    if(f.size > 6 * 1024 * 1024){
+      $('greetStatus').textContent = 'Das Video ist zu groß (max. 6 MB, also ca. 10–15 Sekunden).'; $('greetStatus').className = 'status err';
+      return;
+    }
+    const r = new FileReader();
+    r.onload = () => {
+      greetVid = r.result; greetImg = null;
+      $('greetPreview').innerHTML = '<video src="' + greetVid + '" controls playsinline muted style="max-width:100%; max-height:240px;"></video>';
+      $('greetPreview').classList.remove('hidden');
+      $('greetPhotoClear').style.display = '';
+      $('greetStatus').textContent = '';
+    };
+    r.onerror = () => { $('greetStatus').textContent = 'Das Video konnte nicht gelesen werden.'; $('greetStatus').className = 'status err'; };
+    r.readAsDataURL(f);
+  });
   $('greetPhotoClear').addEventListener('click', () => {
-    greetImg = null;
+    greetImg = null; greetVid = null;
     $('greetPreview').classList.add('hidden'); $('greetPreview').innerHTML = '';
     $('greetPhotoClear').style.display = 'none';
   });
   $('greetSend').addEventListener('click', async () => {
-    const text = $('greetText').value.trim();
-    if(!text && !greetImg){ $('greetStatus').textContent = 'Schreib etwas oder füge ein Foto hinzu.'; $('greetStatus').className = 'status err'; return; }
+    let text = $('greetText').value.trim();
+    const media = greetImg || greetVid;
+    if(!text && !media){ $('greetStatus').textContent = 'Schreib etwas oder füge ein Foto oder Video hinzu.'; $('greetStatus').className = 'status err'; return; }
     if(!conn){ return; }
+    const ch = $('greetChallenge').classList.contains('hidden') ? '' : $('greetChallenge').value;
+    if(ch) text = ('📸 ' + ch + (text ? ' – ' + text : '')).slice(0, 200);
     $('greetSend').disabled = true;
     const id = Core.uid('g_');
     try{
-      if(greetImg){
-        $('greetStatus').textContent = 'Foto wird gesendet …'; $('greetStatus').className = 'status';
-        await conn.sendFile(id, greetImg, (i, n) => { $('greetStatus').textContent = 'Foto wird gesendet … ' + Math.round(i / n * 100) + ' %'; });
+      if(media){
+        const what = greetVid ? 'Video' : 'Foto';
+        $('greetStatus').textContent = what + ' wird gesendet …'; $('greetStatus').className = 'status';
+        await conn.sendFile(id, media, (i, n) => { $('greetStatus').textContent = what + ' wird gesendet … ' + Math.round(i / n * 100) + ' %'; });
       }
-      conn.input('greet', { id, pid: me.pid, name: me.name, text, hasImg: !!greetImg });
+      conn.input('greet', { id, pid: me.pid, name: me.name, text, hasImg: !!greetImg, hasVideo: !!greetVid });
+      $('greetChallenge').value = '';
       $('greetText').value = '';
       $('greetPhotoClear').click();
       $('greetStatus').textContent = 'Danke! Dein Gruß ist unterwegs 💌'; $('greetStatus').className = 'status ok';
@@ -605,6 +1082,31 @@
     }
     $('greetSend').disabled = false;
   });
+
+  // ---------- Menü „Mehr“ & Fenster ----------
+  function openSheet(html){
+    $('sheet').innerHTML = html;
+    $('sheetOverlay').classList.remove('hidden');
+  }
+  function closeSheet(){ $('sheetOverlay').classList.add('hidden'); $('sheet').innerHTML = ''; }
+  $('sheetOverlay').addEventListener('click', (e) => { if(e.target === $('sheetOverlay')) closeSheet(); });
+  function openMenu(){
+    const items = menu.filter(m => m.show());
+    openSheet(`<h2 class="gradient-text">✨ Mehr</h2><div class="menu">${items.map((m, i) => `<button class="btn" data-i="${i}">${m.label}</button>`).join('')}</div>
+      <button class="btn block" id="sheetClose" style="margin-top:12px;">Schließen</button>`);
+    $('sheet').querySelectorAll('.menu button').forEach(b => b.addEventListener('click', () => items[parseInt(b.dataset.i, 10)].open()));
+    $('sheetClose').addEventListener('click', closeSheet);
+  }
+  $('moreOpen').addEventListener('click', openMenu);
+
+  // Schnittstelle für mitspielen-extras.js
+  const API = {
+    VIEWS, hooks, menu, $, esc, setView, waitMsg, vibrate, fmtTime, render, openSheet, closeSheet, openMenu, openGreet,
+    get S(){ return S; }, get conn(){ return conn; }, get me(){ return me; }, get receivedAt(){ return receivedAt; },
+    get shownKey(){ return shownKey; }, set shownKey(v){ shownKey = v; }
+  };
+  (window.PlayExtras || []).forEach(f => f(API, Core));
+  setInterval(() => { if(S) hooks.tick.forEach(f => f()); }, 250);
 
   // ---------- Start: Spiel-Code ----------
   let code = Core.codeFromHash() || Core.store.get('spiele_code', null);
@@ -636,6 +1138,15 @@
   $('codeInput').addEventListener('input', () => {
     const d = $('codeInput').value.replace(/\D/g, '').slice(0, 6);
     $('codeInput').value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d;
+  });
+
+  // Neuer QR-Code gescannt, während die Seite noch offen war
+  window.addEventListener('hashchange', () => {
+    const c = Core.codeFromHash();
+    if(!c || (c === code && conn)) return;
+    code = c;
+    if(me.name){ connectTo(code); showGame(); }
+    else showJoin();
   });
 
   if(me.name && code){

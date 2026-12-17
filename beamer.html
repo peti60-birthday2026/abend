@@ -91,6 +91,15 @@
   .tbar{ height:8px; border-radius:99px; background:rgba(255,255,255,0.1); overflow:hidden; margin-top:1.5vh; }
   .tbar div{ height:100%; background:linear-gradient(90deg, var(--neon), var(--gold)); border-radius:99px; }
   .est-ask{ font-size:clamp(1.4rem, 3vw, 3.4rem); color:var(--neon2); font-weight:700; }
+  .olist{ display:flex; flex-direction:column; gap:1.2vh; }
+  .oitem{ display:flex; align-items:center; gap:1.2vw; padding:1.6vh 1.6vw; border-radius:16px; background:var(--panel); font-size:clamp(1.1rem, 2.3vw, 2.6rem); font-weight:600; border:3px solid transparent; }
+  .oitem .letter{ flex:none; width:1.8em; height:1.8em; border-radius:12px; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue', sans-serif; font-size:1.1em; color:#14070c; background:var(--neon2); }
+  .oitem.right{ border-color:var(--green); background:rgba(62,224,143,0.12); animation: enter .6s both; }
+  .oitem.right .letter{ background:var(--green); }
+  .qimg{ position:relative; }
+  .tiles{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(5, 1fr); grid-template-rows:repeat(4, 1fr); }
+  .tiles i{ background:linear-gradient(135deg, #2a1b3d, #17171f); border:1px solid rgba(255,255,255,0.06); transition:opacity .8s, transform .8s; }
+  .tiles i.off{ opacity:0; transform:scale(0.6); }
   .est-answer{ font-family:'Bebas Neue', sans-serif; font-size:clamp(4rem, 13vw, 15rem); line-height:0.9; }
   .podium{ display:flex; flex-direction:column; gap:1vh; margin-top:2vh; }
   .prow{ display:flex; align-items:center; gap:1.4vw; font-size:clamp(1.1rem, 2.2vw, 2.4rem); background:var(--panel); border-radius:14px; padding:1.2vh 1.4vw; animation: enter .6s both; }
@@ -149,6 +158,9 @@
   @keyframes blink{ 50%{ opacity:0.3; } }
   .performer{ display:inline-block; margin-top:3vh; padding:0.5em 1.2em; border-radius:999px; background:rgba(255,207,92,0.12); border:1px solid rgba(255,207,92,0.4); font-size:clamp(1.2rem, 2.6vw, 2.8rem); }
   .performer b{ color:var(--gold); }
+  .whoami{ font-family:'Bebas Neue', sans-serif; font-size:clamp(3rem, 8vw, 9rem); line-height:1; color:var(--gold); margin-top:2vh; }
+  .drawlive{ margin-top:2vh; background:#fff; border-radius:16px; overflow:hidden; max-width:44vw; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+  .drawlive img{ display:block; width:100%; max-height:52vh; object-fit:contain; }
 
   /* Ansage */
   .slide-emoji{ font-size:clamp(4rem, 12vw, 13rem); line-height:1; margin-bottom:2vh; }
@@ -172,6 +184,12 @@
   .tug div{ display:flex; align-items:center; padding:0 2vw; font-size:clamp(1.2rem, 3vw, 3.4rem); font-weight:700; transition:flex-grow .5s cubic-bezier(.2,.8,.2,1); min-width:0; white-space:nowrap; overflow:hidden; }
   .tug .r{ background:linear-gradient(90deg, #ff3d7a, #ff7a9c); color:#1a0510; }
   .tug .b{ background:linear-gradient(90deg, #4de3ff, #3b82f6); color:#04121a; justify-content:flex-end; }
+  .race{ position:relative; display:flex; flex-direction:column; gap:1vh; margin-top:2vh; }
+  .lane{ position:relative; height:6.5vh; border-radius:12px; background:repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 4vw, rgba(255,255,255,0.08) 4vw 8vw); display:flex; align-items:center; padding:0 1vw; }
+  .lane .nm{ position:relative; z-index:1; font-weight:700; font-size:clamp(0.9rem, 1.8vw, 1.8rem); color:var(--muted); }
+  .lane .n{ margin-left:auto; position:relative; z-index:1; color:var(--gold); font-weight:700; font-size:clamp(0.9rem, 1.8vw, 1.8rem); }
+  .lane .horse{ position:absolute; top:50%; transform:translateY(-50%) scaleX(-1); font-size:5vh; transition:left .4s cubic-bezier(.2,.8,.2,1); }
+  .finish{ position:absolute; right:0; top:0; bottom:0; width:10px; background:repeating-linear-gradient(0deg, #fff 0 10px, #111 10px 20px); border-radius:4px; }
   .tug-names{ display:flex; justify-content:space-between; gap:3vw; margin-top:2vh; font-size:clamp(0.9rem, 1.6vw, 1.6rem); color:var(--muted); }
 
   /* Wortwolke */
@@ -224,7 +242,8 @@
 
 <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="spiele-core.js"></script>
+<script src="spiele-core.js?v=20261217"></script>
+<script src="beamer-extras.js?v=20261217"></script>
 <script>
 (function(){
   const Core = window.SpieleCore;
@@ -279,7 +298,28 @@
   function fmtTime(ms){ const s = Math.ceil(Math.max(0, ms) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   async function fillImg(el, id){
     const d = await conn.image(id);
-    if(d && el && el.isConnected){ el.classList.remove('loading'); el.innerHTML = '<img src="' + d + '" alt="">'; }
+    if(d && el && el.isConnected){
+      el.classList.remove('loading');
+      el.innerHTML = '<img src="' + d + '" alt="">';
+      // Puzzle: Kacheln über dem Foto verschwinden nach und nach
+      const z = S && S.quiz;
+      if(z && z.puzzle && z.phase === 'ask' && z.img === id){
+        const order = Core.shuffle(Array.from({ length: 20 }, (_, i) => i));
+        el.insertAdjacentHTML('beforeend', '<div class="tiles" id="tiles">' + Array.from({ length: 20 }, (_, i) => `<i data-o="${order.indexOf(i)}"></i>`).join('') + '</div>');
+        puzzleStart = Date.now();
+        tickPuzzle();
+      }
+    }
+  }
+  let puzzleStart = 0;
+  function tickPuzzle(){
+    const t = $('tiles'), z = S && S.quiz;
+    if(!t || !z) return;
+    const total = z.limit ? z.limit * 1000 : 25000;
+    const left = z.limit && z.left != null ? Math.max(0, receivedAt + z.left - Date.now()) : Math.max(0, total - (Date.now() - puzzleStart));
+    // Am Anfang sind schon 2 Kacheln offen, kurz vor Schluss fast alle
+    const open = Math.min(19, 2 + Math.floor((1 - left / total) * 18));
+    t.querySelectorAll('i').forEach(i => i.classList.toggle('off', parseInt(i.dataset.o, 10) < open));
   }
 
   // ---------- Ansichten ----------
@@ -291,7 +331,10 @@
     $('bigQr').classList.toggle('hidden', !S.bigQr);
     const fn = VIEWS[v] || VIEWS.lobby;
     fn();
+    hooks.render.forEach(f => f());
   }
+  // Erweiterungen aus beamer-extras.js docken hier an
+  const hooks = { render: [], input: [], file: [], tick: [] };
 
   const VIEWS = {
     lobby(){
@@ -332,7 +375,11 @@
         const head = `<div class="qhead"><span>${esc(z.title)}</span><span>${z.mode === 'wish' ? '🎶 Song ' + (z.idx + 1) : 'Frage ' + (z.idx + 1) + (z.total ? ' / ' + z.total : '')}</span></div>`;
         const img = z.img ? `<div class="qimg loading" id="qimg">Foto lädt …</div>` : '';
         let body = '';
-        if(z.type === 'mc'){
+        if(z.type === 'order'){
+          body = z.phase === 'ask'
+            ? `<div style="flex:1;"><div class="est-ask" style="margin-bottom:2vh;">↕️ Sortier es am Handy!</div><div class="olist">${z.options.map((o, i) => `<div class="oitem"><span class="letter">${'ABCDEF'[i]}</span>${esc(o)}</div>`).join('')}</div></div>`
+            : `<div style="flex:1;"><div class="olist">${z.correctOrder.map((oi, k) => `<div class="oitem right" style="animation-delay:${0.2 + k * 0.25}s"><span class="letter">${k + 1}</span>${esc(z.options[oi])}</div>`).join('')}</div></div>`;
+        }else if(z.type === 'mc'){
           body = `<div class="opts${z.phase === 'reveal' ? ' revealed' : ''}">` + z.options.map((o, i) => `
             <div class="opt${z.phase === 'reveal' && i === z.correct ? ' right' : ''}">
               <span class="letter">${'ABCD'[i]}</span><span>${esc(o)}</span>
@@ -353,6 +400,10 @@
           foot = `<div class="qfoot"><span id="answered"></span><span id="qleft"></span></div>${z.limit ? '<div class="tbar"><div id="qbar"></div></div>' : ''}`;
         }else if(z.mode === 'wish' && z.excludeName){
           foot = `<div class="qfoot"><span>🎂 Gewünscht von <b style="color:var(--gold)">${esc(z.excludeName)}</b></span></div>`;
+        }else if(z.mode === 'baby' && z.excludeName){
+          foot = `<div class="qfoot"><span>👶 Das ist <b style="color:var(--gold)">${esc(z.excludeName)}</b>!</span></div>`;
+        }else if(z.type === 'order'){
+          foot = `<div class="qfoot"><span>${z.fullRight ? '🎉 ' + z.fullRight + (z.fullRight === 1 ? ' Person hatte' : ' Leute hatten') + ' alles richtig' : 'Niemand hatte alles richtig – Punkte gibt es für jede richtige Position'}</span></div>`;
         }else if(z.type === 'mc'){
           const winners = Object.keys(z.points || {}).length;
           foot = `<div class="qfoot"><span>${winners ? '🎉 ' + winners + ' ' + (winners === 1 ? 'Person lag' : 'Leute lagen') + ' richtig' : 'Diesmal lag niemand richtig 😅'}</span></div>`;
@@ -459,21 +510,23 @@
       if(shownKey !== key){
         const wasRun = shownKey === 'tap|' + t.id + '|run';
         shownKey = key;
-        const title = t.mode === 'teams' ? 'Team-Jubel-Duell' : 'Jubel-Duell';
+        const D = Core.DUEL[t.kind || 'tap'];
+        const title = D.icon + ' ' + D.name;
         if(t.phase === 'done'){
-          if(t.mode === 'teams'){
-            const w = t.totals[0] === t.totals[1] ? -1 : t.totals[0] > t.totals[1] ? 0 : 1;
-            setMain(`<div class="center" style="display:flex; flex-direction:column;"><div class="sub">${w < 0 ? '🤝 Unentschieden!' : '🏆 Gewonnen hat'}</div>
-              <div class="buzz-name gradient-text">${w < 0 ? t.totals[0] + ' : ' + t.totals[1] : esc(t.teamNames[w])}</div>
-              <div class="sub">${t.totals[0]} : ${t.totals[1]} Tipper${w >= 0 ? ' · +50 Punkte für alle im Team' : ''}</div></div>`);
+          if(t.mode === 'teams' || t.mode === 'tables'){
+            const w = t.winner;
+            const score = t.teamNames.map((n, i) => esc(n) + ' ' + Core.fmtDuel(t.kind, t.totals[i])).join(' · ');
+            setMain(`<div class="center" style="display:flex; flex-direction:column;"><div class="sub">${w == null ? '🤝 Unentschieden!' : '🏆 Gewonnen hat'}</div>
+              <div class="buzz-name gradient-text">${w == null ? '–' : esc(t.teamNames[w])}</div>
+              <div class="sub">${score}${w != null ? '<br>+50 Punkte für alle im Team' : ''}</div></div>`);
           }else{
             const top = t.top.slice(0, 3);
-            setMain(`<h1 class="big-title gradient-text">👏 ${title}</h1>
-              <div class="podium">${top.map((r, i) => `<div class="prow" style="animation-delay:${0.3 + i * 0.2}s">${['🥇', '🥈', '🥉'][i]} <b>${esc(r.name)}</b> <span class="muted">${r.n}× getippt</span><span class="pts">+${t.points[r.pid] || 0}</span></div>`).join('') || '<div class="sub">Niemand hat getippt 😅</div>'}</div>`);
+            setMain(`<h1 class="big-title gradient-text">${title}</h1>
+              <div class="podium">${top.map((r, i) => `<div class="prow" style="animation-delay:${0.3 + i * 0.2}s">${['🥇', '🥈', '🥉'][i]} <b>${esc(r.name)}</b> <span class="muted">${Core.fmtDuel(t.kind, r.n)}</span><span class="pts">+${t.points[r.pid] || 0}</span></div>`).join('') || '<div class="sub">Niemand hat mitgemacht 😅</div>'}</div>`);
           }
           if(wasRun){ confetti(); fanfare(); }
         }else{
-          setMain(`<div class="qhead"><span>👏 ${title}</span><span id="tapLeft"></span></div>
+          setMain(`<div class="qhead"><span>${title}</span><span id="tapLeft"></span></div>
             <div class="tap-count" id="tapCount"></div><div id="tapBars"></div>`);
           tapShownCount = null;
         }
@@ -524,13 +577,16 @@
             <circle id="tarc" cx="50" cy="50" r="45" fill="none" stroke="url(#tg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/>
             <defs><linearGradient id="tg"><stop offset="0" stop-color="#ff3d7a"/><stop offset="1" stop-color="#ffcf5c"/></linearGradient></defs></svg>
             <div class="num" id="tnum"></div></div>
-          <div style="min-width:0;">
-            <div class="muted" style="font-size:clamp(1rem,2vw,2rem); letter-spacing:0.2em; text-transform:uppercase;">${t.kind === 'challenge' ? '60-Sekunden-Challenge' : t.kind === 'pantomime' ? '🎭 Pantomime' : t.kind === 'drawing' ? '✏️ Montagsmaler' : '⏲️ Timer'}</div>
+          <div style="min-width:0; flex:1;">
+            <div class="muted" style="font-size:clamp(1rem,2vw,2rem); letter-spacing:0.2em; text-transform:uppercase;">${TIMER_LABEL[t.kind] || '⏲️ Timer'}${t.kind === 'activity' && t.mode ? ' · ' + esc(t.mode) : ''}</div>
             <h1 class="big-title gradient-text">${esc(t.title)}</h1>
-            ${t.desc ? `<div class="sub" style="color:var(--text)">${esc(t.desc)}</div>` : ''}
+            ${t.kind === 'whoami' && t.secret ? `<div class="whoami">${esc(t.secret)}</div><div class="sub">🙈 ${esc(t.performer ? t.performer.name : '')} darf nicht hinschauen!</div>` : ''}
+            ${t.desc && t.kind !== 'whoami' ? `<div class="sub" style="color:var(--text)">${esc(t.desc)}</div>` : ''}
             ${t.performer ? `<div class="performer">Dran ist: <b>${esc(t.performer.name)}</b></div>` : ''}
+            ${t.kind === 'drawing' || (t.kind === 'activity' && t.mode === 'Zeichnen') ? '<div class="drawlive hidden" id="drawLive"></div>' : ''}
           </div></div>`);
         timerDoneShown = false;
+        lastDraw = null;
       }
       timerEnd = t.running ? receivedAt + t.left : null;
       timerLeft = t.left;
@@ -588,7 +644,7 @@
     paintWall(items[wallIdx]);
     renderDots(items.length);
     clearTimeout(wallT);
-    wallT = setTimeout(nextWall, 8000);
+    wallT = setTimeout(nextWall, wallHold ? 60000 : 8000);
   }
   function nextWall(){
     if(!S || S.view !== 'wall') return;
@@ -598,22 +654,31 @@
     paintWall(items[wallIdx]);
     renderDots(items.length);
     clearTimeout(wallT);
-    wallT = setTimeout(nextWall, 8000);
+    wallT = setTimeout(nextWall, wallHold ? 60000 : 8000);
   }
   function renderDots(n){
     const d = $('wallDots');
     if(d) d.innerHTML = n > 1 ? Array.from({ length: Math.min(n, 30) }, (_, i) => `<i class="${i === wallIdx ? 'on' : ''}"></i>`).join('') : '';
   }
+  let wallHold = false;
   function paintWall(w){
     const card = $('wallCard');
     if(!card) return;
-    card.innerHTML = `${w.hasImg ? '<div class="qimg loading" id="wallImg" style="max-width:44vw;max-height:66vh;">Foto lädt …</div>' : ''}
-      <div class="wall-text"><div class="msg">${w.text ? '„' + esc(w.text) + '“' : '📸'}</div><div class="from">💌 ${esc(w.name)}</div></div>`;
+    const media = w.hasImg || w.hasVideo;
+    wallHold = !!w.hasVideo;
+    card.innerHTML = `${media ? `<div class="qimg loading" id="wallImg" style="max-width:44vw;max-height:66vh;">${w.hasVideo ? 'Video' : 'Foto'} lädt …</div>` : ''}
+      <div class="wall-text"><div class="msg">${w.text ? '„' + esc(w.text) + '“' : w.hasVideo ? '🎥' : '📸'}</div><div class="from">💌 ${esc(w.name)}</div></div>`;
     card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
-    if(w.hasImg){
+    if(media){
       const el = $('wallImg');
       conn.image(w.id).then(d => {
-        if(d && el.isConnected){ el.outerHTML = '<img src="' + d + '" alt="">'; }
+        if(!d || !el.isConnected) return;
+        if(w.hasVideo){
+          el.outerHTML = '<video id="wallVid" src="' + d + '" autoplay playsinline style="max-width:44vw;max-height:66vh;border-radius:18px;"></video>';
+          const v = $('wallVid');
+          v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+          v.addEventListener('ended', () => { clearTimeout(wallT); wallT = setTimeout(nextWall, 1500); });
+        }else el.outerHTML = '<img src="' + d + '" alt="">';
       });
     }
   }
@@ -674,11 +739,22 @@
   }
 
   // ---------- Timer ----------
-  let timerEnd = null, timerLeft = 0, timerDur = 60000, timerDoneShown = false;
+  const TIMER_LABEL = { challenge: '60-Sekunden-Challenge', pantomime: '🎭 Pantomime', drawing: '✏️ Montagsmaler', whoami: '🤔 Wer bin ich?', tabu: '🚫 Tabu', activity: '🎲 Activity', dancestop: '💃 Tanz-Stopp', free: '⏲️ Timer' };
+  let timerEnd = null, timerLeft = 0, timerDur = 60000, timerDoneShown = false, lastDraw = null;
   function tickTimer(){
     const num = $('tnum');
     if(!num || !S || S.view !== 'timer') return;
     const left = timerEnd ? Math.max(0, timerEnd - Date.now()) : timerLeft;
+    if(S.timer && S.timer.hidden){
+      // Tanz-Stopp: keine Zeit zeigen, nur am Ende groß STOPP
+      num.textContent = left <= 0 ? 'STOPP!' : timerEnd ? '💃' : '⏸';
+      const arc = $('tarc');
+      if(arc) arc.style.strokeDashoffset = '0';
+      $('tring').classList.toggle('done', left <= 0);
+      if(left <= 0 && !timerDoneShown && (timerEnd || S.timer.left === 0)){ timerDoneShown = true; [0, 150, 300, 450].forEach(d => setTimeout(() => beep(880, 0.2, 'sawtooth'), d)); }
+      if(left > 0) timerDoneShown = false;
+      return;
+    }
     num.textContent = left <= 0 ? '0:00' : fmtTime(left);
     const arc = $('tarc');
     if(arc) arc.style.strokeDashoffset = String(282.7 * (1 - left / timerDur));
@@ -698,9 +774,10 @@
       txt = 'Handys bereit? 📱'; cls = 'small';
     }else{
       const startIn = receivedAt + t.startIn - Date.now();
+      const GO = { tap: 'Tippen, tippen, tippen!', shake: 'Schütteln, schütteln!', loud: 'Lauter!!! 📣', reaction: 'Tippen, sobald es grün wird!', stop10: 'Im Kopf bis 10 zählen …', balance: 'Ganz ruhig halten …', memory: 'Paare finden!' };
       if(startIn > 0){ txt = String(Math.ceil(startIn / 1000)); cls = 'go'; }
-      else if(startIn > -1200){ txt = 'LOS! 👏'; cls = 'go'; }
-      else{ txt = 'Tippen, tippen, tippen!'; cls = 'small'; }
+      else if(startIn > -1200){ txt = 'LOS!'; cls = 'go'; }
+      else{ txt = GO[t.kind || 'tap']; cls = 'small'; }
       const left = Math.max(0, receivedAt + t.left - Date.now());
       $('tapLeft').textContent = startIn > 0 ? '' : '⏱️ ' + Math.ceil(left / 1000) + ' s';
     }
@@ -713,17 +790,41 @@
     }
     if(!withBars) return;
     const bars = $('tapBars');
-    if(t.mode === 'teams'){
+    const D = Core.DUEL[t.kind || 'tap'], f = (v) => Core.fmtDuel(t.kind, v);
+    // Balkenbreite: mehr ist besser – oder weniger (Reaktion, Stopp, Memory)
+    const widths = (vals) => {
+      const ok = vals.filter(v => v > 0);
+      const best = D.better === 'high' ? Math.max(1, ...vals) : Math.min(...(ok.length ? ok : [1]));
+      return vals.map(v => D.better === 'high' ? v / best : (v > 0 ? best / v : 0));
+    };
+    const HORSES = ['🏇', '🐎', '🦄', '🐢', '🐇', '🦓', '🐕', '🐆'];
+    if((t.mode === 'teams' || t.mode === 'tables') && t.teamNames.length === 2 && D.agg === 'sum'){
       const [a, b] = t.totals;
       const names = [0, 1].map(i => t.top.filter(r => r.team === i).slice(0, 4).map(r => esc(r.name) + ' ' + r.n).join(' · '));
       bars.innerHTML = `<div class="tug"><div class="r" style="flex-grow:${a + 1}">${esc(t.teamNames[0])} ${a}</div><div class="b" style="flex-grow:${b + 1}">${b} ${esc(t.teamNames[1])}</div></div>
         <div class="tug-names"><span>${names[0]}</span><span style="text-align:right">${names[1]}</span></div>`;
+    }else if(t.mode === 'teams' || t.mode === 'tables'){
+      const w = widths(t.totals);
+      bars.innerHTML = '<div class="vbars">' + t.teamNames.map((n, i) => `<div class="vbar"><i style="width:${w[i] * 100}%"></i><span>${esc(n)}</span><span class="n">${f(t.totals[i])}</span></div>`).join('') + '</div>';
+    }else if(!t.top.length){
+      bars.innerHTML = `<div class="sub center" style="text-align:center">${t.phase === 'ready' ? 'Gleich geht es los – Handys bereit!' : 'Wer ist am besten?'}</div>`;
+    }else if(t.race){
+      const goal = Math.max(10, t.duration * (t.kind === 'shake' ? 4 : 8), ...t.top.map(r => r.n));
+      bars.innerHTML = '<div class="race">' + t.top.map((r, i) => `<div class="lane"><span class="nm">${esc(r.name)}</span><span class="horse" style="left:calc(${Math.min(1, r.n / goal) * 100}% - 1.2em)">${HORSES[i % HORSES.length]}</span><span class="n">${r.n}</span></div>`).join('') + '<div class="finish"></div></div>';
     }else{
-      const max = Math.max(1, ...t.top.map(r => r.n));
-      bars.innerHTML = t.top.length
-        ? '<div class="vbars">' + t.top.map((r, i) => `<div class="vbar${i === 0 && r.n ? ' win' : ''}"><i style="width:${r.n / max * 100}%"></i><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.name)}</span><span class="n">${r.n}</span></div>`).join('') + '</div>'
-        : `<div class="sub center" style="text-align:center">${t.phase === 'ready' ? 'Gleich so schnell wie möglich auf den Knopf tippen!' : 'Wer tippt am schnellsten?'}</div>`;
+      const w = widths(t.top.map(r => r.n));
+      bars.innerHTML = '<div class="vbars">' + t.top.map((r, i) => `<div class="vbar${i === 0 && r.n ? ' win' : ''}"><i style="width:${w[i] * 100}%"></i><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}${esc(r.name)}</span><span class="n">${f(r.n)}</span></div>`).join('') + '</div>';
     }
+  }
+
+  function showDraw(){
+    const el = $('drawLive'), id = lastDraw;
+    if(!el || !id) return;
+    Core.fileGet(id).then(d => {
+      if(!d || id !== lastDraw || !el.isConnected) return;
+      el.innerHTML = '<img src="' + d + '" alt="">';
+      el.classList.remove('hidden');
+    });
   }
 
   // ---------- Emoji-Reaktionen ----------
@@ -743,6 +844,8 @@
   setInterval(() => {
     tickTimer();
     paintTap(false);
+    tickPuzzle();
+    hooks.tick.forEach(f => f());
     // Quiz-Countdown
     if(S && S.view === 'quiz' && S.quiz && S.quiz.phase === 'ask' && S.quiz.limit && S.quiz.left != null){
       const left = Math.max(0, receivedAt + S.quiz.left - Date.now());
@@ -820,8 +923,13 @@
       },
       onInput(name, d){
         if(name === 'react' && S && S.reactions && REACTIONS.includes(d.e)) spawnReaction(d.e, String(d.name || '').slice(0, 30));
+        // Montagsmaler: neues Bild vom Handy der zeichnenden Person
+        if(name === 'draw' && S && S.timer && S.timer.performer && d.pid === S.timer.performer.pid && d.tid === S.timer.tid){ lastDraw = d.id; showDraw(); }
+        hooks.input.forEach(f => f(name, d));
       },
       onFile(id){
+        if(id === lastDraw) showDraw();
+        hooks.file.forEach(f => f(id));
         // Ein fehlendes Foto ist angekommen -> neu zeichnen
         if(S && S.view === 'quiz' && S.quiz && S.quiz.img === id){ const el = $('qimg'); if(el) fillImg(el, id); }
         if(S && S.view === 'wall'){ const el = $('wallImg'); if(el){ Core.fileGet(id).then(d => { if(d && el.isConnected) paintWall((S.wall || []).slice().reverse()[wallIdx]); }); } }
@@ -834,6 +942,18 @@
     });
   }
 
+  // Schnittstelle für beamer-extras.js
+  const API = {
+    VIEWS, hooks, $, esc, setMain, confetti, fanfare, beep, party, fmt, spawnReaction,
+    get S(){ return S; }, get conn(){ return conn; }, get receivedAt(){ return receivedAt; },
+    get shownKey(){ return shownKey; }, set shownKey(v){ shownKey = v; }
+  };
+  (window.BeamerExtras || []).forEach(f => f(API, Core));
+
+  window.addEventListener('hashchange', () => {
+    const c = Core.codeFromHash();
+    if(c && c !== code){ if(conn){ conn.close(); conn = null; } code = c; start(); }
+  });
   if(code) start(); else askCode();
 })();
 </script>

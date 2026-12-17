@@ -126,7 +126,7 @@
     <button data-tab="vote">🗳️ Abstimmung</button>
     <button data-tab="wall">💌 Grüße<span class="badge hidden" id="pendingBadge"></span></button>
     <button data-tab="wheel">🎡 Glücksrad</button>
-    <button data-tab="tap">👏 Jubel-Duell</button>
+    <button data-tab="tap">⚡ Duelle</button>
     <button data-tab="cloud">☁️ Wortwolke</button>
     <button data-tab="timer">⏱️ Timer</button>
     <button data-tab="slide">📣 Ansage</button>
@@ -189,6 +189,7 @@
       <div class="row" style="margin-top:8px;">
         <button class="btn small" id="quizPrev">⏮ Frage zurück</button>
         <button class="btn small" id="quizEnd">🏆 Quiz beenden → Rangliste</button>
+        <button class="btn small" id="quizMath">🧮 Kopfrechen-Runde erzeugen</button>
       </div>
       <div class="live" id="quizLive"></div>
     </div>
@@ -200,7 +201,8 @@
         <code># Titel</code> Name des Quiz (erste Zeile)<br>
         <code>? Frage</code> Frage mit Antworten darunter: <code>* richtig</code> und <code>- falsch</code> (2–4 Antworten)<br>
         <code>~ Schätzfrage = 1975</code> Zahl schätzen, wer am nächsten dran ist, gewinnt (<code>= tage</code> rechnet Petis Alter in Tagen aus)<br>
-        <code>[foto: datei.jpg]</code> Foto zur Frage davor (Datei unten hochladen) · <code>//</code> Kommentar
+        <code>&gt; Zeitstrahl-Frage</code> mit <code>+ Eintrag</code> darunter in der richtigen Reihenfolge (3–6 Einträge), am Handy wird sortiert<br>
+        <code>[foto: datei.jpg]</code> Foto zur Frage davor (Datei unten hochladen) · <code>[puzzle]</code> das Foto deckt sich nach und nach auf · <code>//</code> Kommentar
       </div>
     </div>
 
@@ -268,7 +270,9 @@
       <textarea id="voteOptions" style="min-height:130px;"></textarea>
       <div class="row" style="margin-top:8px;">
         <button class="btn small" id="voteGuests">👥 Gäste als Antworten</button>
+        <button class="btn small" id="voteSongs">🎤 4 Songs aus der Wunschliste</button>
       </div>
+      <label class="check"><input type="checkbox" id="voteMajority"> 🧑‍🤝‍🧑 +50 Punkte für alle, die mit der Mehrheit stimmen</label>
       <div class="row" style="margin-top:12px;">
         <button class="btn primary grow" id="voteStart">🗳️ Abstimmung starten</button>
         <button class="btn grow" id="voteReveal">🏁 Ergebnis zeigen</button>
@@ -301,6 +305,7 @@
       <select id="wheelPreset">
         <option value="tasks">Aufgaben für Gäste</option>
         <option value="guests">Namen der Mitspieler</option>
+        <option value="wop">Wahrheit oder Pflicht</option>
         <option value="custom">Eigene Liste</option>
       </select>
       <label class="lbl" for="wheelSegments">Felder (eins pro Zeile, 2–16)</label>
@@ -322,7 +327,11 @@
       <select id="timerKind">
         <option value="challenge">⏱️ 60-Sekunden-Challenge</option>
         <option value="pantomime">🎭 Pantomime</option>
-        <option value="drawing">✏️ Montagsmaler</option>
+        <option value="drawing">✏️ Montagsmaler (zeichnen am Handy)</option>
+        <option value="whoami">🤔 Wer bin ich? (alle sehen den Begriff, nur du nicht)</option>
+        <option value="tabu">🚫 Tabu (erklären ohne verbotene Wörter)</option>
+        <option value="activity">🎲 Activity (zufällig zeichnen, darstellen oder erklären)</option>
+        <option value="dancestop">💃 Tanz-Stopp (Musik stoppt zufällig)</option>
         <option value="free">⏲️ Freier Timer</option>
       </select>
       <div id="timerPickWrap">
@@ -360,6 +369,10 @@
         <textarea id="listPantomime"></textarea>
         <label class="lbl" for="listDrawing">Montagsmaler-Begriffe</label>
         <textarea id="listDrawing"></textarea>
+        <label class="lbl" for="listWhoami">Wer bin ich? (Promis)</label>
+        <textarea id="listWhoami"></textarea>
+        <label class="lbl" for="listTabu">Tabu (Begriff | verbotene Wörter)</label>
+        <textarea id="listTabu"></textarea>
       </details>
     </div>
   </section>
@@ -367,19 +380,30 @@
   <!-- JUBEL-DUELL -->
   <section class="tab" data-tab="tap">
     <div class="card">
-      <h2>Jubel-Duell</h2>
-      <p class="hint">Alle tippen so schnell sie können auf ihr Handy. Der Beamer zeigt live, wer vorne liegt. Danach gibt es automatisch Punkte.</p>
+      <h2>Handy-Duelle</h2>
+      <p class="hint">Alle spielen gleichzeitig am Handy. Der Beamer zeigt live, wer vorne liegt. Danach gibt es automatisch Punkte.</p>
+      <label class="lbl" for="tapKind">Spiel</label>
+      <select id="tapKind">
+        <option value="tap">👏 Jubel-Duell – so schnell wie möglich tippen</option>
+        <option value="shake">🫨 Schüttel-Duell – Handy schütteln</option>
+        <option value="loud">📣 Lautstärke – am lautesten jubeln (Mikrofon)</option>
+        <option value="reaction">⚡ Reaktionstest – tippen, sobald es grün wird</option>
+        <option value="stop10">⏱️ Stopp bei 10,00 Sekunden – ohne Uhr</option>
+        <option value="balance">🎯 Zielscheibe – Kugel durch Kippen in der Mitte halten</option>
+        <option value="memory">🧠 Memory – Paare am schnellsten finden</option>
+      </select>
       <div class="two">
         <div><label class="lbl" for="tapMode">Modus</label>
-          <select id="tapMode"><option value="solo">Jeder gegen jeden</option><option value="teams">Zwei Teams (zufällig gemischt)</option></select></div>
+          <select id="tapMode"><option value="solo">Jeder gegen jeden</option><option value="teams">Zwei Teams (zufällig gemischt)</option><option value="tables">Tische gegeneinander</option></select></div>
         <div><label class="lbl" for="tapDuration">Dauer in Sekunden</label>
-          <input type="number" id="tapDuration" min="5" max="60" value="15"></div>
+          <input type="number" id="tapDuration" min="5" max="120" value="15"></div>
       </div>
+      <label class="check"><input type="checkbox" id="tapRace"> 🏇 Als Pferderennen zeigen (bei Tippen und Schütteln)</label>
       <div class="row" style="margin-top:12px;">
         <button class="btn grow" id="tapPrepare">📺 Vorbereiten</button>
         <button class="btn primary grow" id="tapStart">▶ Start mit 3-2-1</button>
       </div>
-      <p class="hint" style="margin-top:10px;">Punkte: Jeder gegen jeden 100 / 60 / 30 für die ersten drei. Bei zwei Teams +50 für alle im Gewinnerteam.</p>
+      <p class="hint" style="margin-top:10px;">Punkte: Jeder gegen jeden 100 / 60 / 30 für die ersten drei. Bei Teams und Tischen +50 für alle im Gewinnerteam (Tippen und Schütteln zählen zusammen, sonst der Durchschnitt). Schütteln, Zielscheibe und Mikrofon fragen am Handy einmal nach Erlaubnis.</p>
       <div class="live" id="tapLive"></div>
     </div>
   </section>
@@ -456,8 +480,9 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
-<script src="../wunschliste/wunsch-sync.js"></script>
-<script src="spiele-core.js"></script>
+<script src="../wunschliste/wunsch-sync.js?v=20261217"></script>
+<script src="spiele-core.js?v=20261217"></script>
+<script src="regie-extras.js?v=20261217"></script>
 <script>
 (function(){
   const Core = window.SpieleCore;
@@ -721,8 +746,157 @@
 - Girls Just Want to Have Fun
 ` }
   ];
+  DEFAULT_SETS.push(
+    { id: 'zeitstrahl', text:
+`# Zeitstrahl
+// Am Handy in die richtige Reihenfolge tippen. Punkte für jede richtige Position.
+// Format: > Frage, darunter + Einträge in der RICHTIGEN Reihenfolge.
+
+> Welche Erfindung kam zuerst? Älteste zuerst!
++ Telefon
++ Automobil
++ Fernsehen
++ Internet
+
+> Was geschah seit {name}s Geburt? Frühestes zuerst!
++ Mondlandung
++ Fall der Berliner Mauer
++ Euro-Bargeld
++ Erstes iPhone
+
+> Welcher Hit erschien zuerst?
++ Yellow Submarine
++ Dancing Queen
++ 99 Luftballons
++ Atemlos durch die Nacht
+
+// Eigene Fragen zu Petis Leben, z. B.:
+// > Petis Lebensstationen – frühestes zuerst!
+// + Einschulung
+// + Führerschein
+// + Hochzeit
+` },
+    { id: 'lueckentext', text:
+`# Lückentext: Sprüche & Werbung
+
+? „Morgenstund hat …“
+* Gold im Mund
+- Kaffee im Mund
+- Zeit für Kuchen
+- noch geschlossen
+
+? „Wer anderen eine Grube gräbt, …“
+* fällt selbst hinein
+- braucht eine Schaufel
+- hat bald ein Loch
+- wird Gärtner
+
+? „Haribo macht Kinder froh …“
+* und Erwachsene ebenso
+- und die Oma sowieso
+- und den Zahnarzt sowieso
+- von Kiel bis Bodensee
+
+? „Nichts ist unmöglich …“
+* Toyota
+- Opel
+- Persil
+- Telekom
+
+? „Wohnst du noch oder …“
+* lebst du schon?
+- baust du schon?
+- schläfst du schon?
+- ziehst du um?
+
+? „Quadratisch. Praktisch. …“
+* Gut.
+- Lecker.
+- Schokolade.
+- Bunt.
+
+? „Es gibt viel zu tun. …“
+* Packen wir's an.
+- Fangen wir morgen an.
+- Machen wir Pause.
+- Holen wir Hilfe.
+
+? „Der Klügere …“
+* gibt nach
+- gewinnt
+- schweigt
+- isst zuerst
+` },
+    { id: 'wahrgelogen', text:
+`# Wahr oder gelogen?
+// ⚠ Vorlage: Bitte durch echte Geschichten über {name} ersetzen!
+// Zwei Geschichten sind wahr, eine ist erfunden. Richtig ist die ERFUNDENE (mit *).
+
+? Welche Geschichte über {name} ist erfunden?
+* (erfundene Geschichte hier eintragen)
+- (wahre Geschichte 1 hier eintragen)
+- (wahre Geschichte 2 hier eintragen)
+` },
+    { id: 'intro', text:
+`# Intro-Quiz
+// Spiel jeweils nur die ersten 3 Sekunden des Songs an (Spotify, Handy, Anlage).
+// Die Reihenfolge der Songs kannst du hier anpassen.
+
+? 🎵 Song 1 – welcher Hit beginnt so?
+* Smoke on the Water
+- Highway to Hell
+- Satisfaction
+- Paint It Black
+
+? 🎵 Song 2 – welcher Hit beginnt so?
+* Another One Bites the Dust
+- We Will Rock You
+- Billie Jean
+- Under Pressure
+
+? 🎵 Song 3 – welcher Hit beginnt so?
+* The Final Countdown
+- Jump
+- Eye of the Tiger
+- Take On Me
+
+? 🎵 Song 4 – welcher Hit beginnt so?
+* Dancing Queen
+- Mamma Mia
+- Waterloo
+- Super Trouper
+
+? 🎵 Song 5 – welcher Hit beginnt so?
+* Atemlos durch die Nacht
+- Skandal im Sperrbezirk
+- 99 Luftballons
+- Ein Stern (der deinen Namen trägt)
+` },
+    { id: 'preisheiss', text:
+`# Der Preis ist heiß
+// ⚠ Ungefähre Preise – bitte vor der Party kurz prüfen und anpassen!
+// Wer am nächsten dran ist, gewinnt.
+
+~ Was kostet heute ungefähr eine Kugel Eis (in Cent)? = 180
+~ Was kostet heute ungefähr ein Liter Vollmilch (in Cent)? = 110
+~ Was kostet heute ungefähr eine Kinokarte (in Euro)? = 12
+~ Was kostet heute ungefähr ein Döner (in Euro)? = 8
+~ Was kostet heute ungefähr ein Kilo Bananen (in Cent)? = 180
+` },
+    { id: 'stimmen', text:
+`# Wer hat's erzählt?
+// ⚠ Vorlage: Vor der Party kurze Anekdoten über {name} bei Gästen sammeln.
+// Richtig ist, wer die Geschichte erzählt hat.
+
+? „(Anekdote 1 hier eintragen)“ – Wer hat das erzählt?
+* (Name)
+- (Name)
+- (Name)
+- (Name)
+` }
+  );
   // Kataloge, die nach dem ersten Speichern dazugekommen sind
-  const ADDED_SETS = ['emoji'];
+  const ADDED_SETS = ['emoji', 'zeitstrahl', 'lueckentext', 'wahrgelogen', 'intro', 'preisheiss', 'stimmen'];
 
   const WHEEL_TASKS =
 `Hält eine kurze Rede 🎤
@@ -748,6 +922,11 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     { label: 'Beste Rede', q: 'Wer hat die beste Rede gehalten?', o: '{gaeste}' },
     { label: 'Bestes Musik-Jahrzehnt', q: 'Welches Jahrzehnt hatte die beste Musik?', o: '60er\n70er\n80er\n90er\n2000er\n2010er\n2020er' },
     { label: 'Wie alt fühlt sich {name} an?', q: 'Wie alt wirkt {name} heute?', o: '29 😎\n39\n49\n60 – in Bestform!' },
+    { label: 'Ja/Nein: Hat {name} schon mal einen Strafzettel bekommen?', q: 'Hat {name} schon mal einen Strafzettel bekommen?', o: 'Ja\nNein', majority: true },
+    { label: 'Ja/Nein: Kann {name} kochen?', q: 'Kann {name} richtig gut kochen?', o: 'Ja\nNein', majority: true },
+    { label: 'Ja/Nein: Tanzt {name} heute auf dem Tisch?', q: 'Tanzt {name} heute noch auf dem Tisch?', o: 'Ja\nNein', majority: true },
+    { label: 'Ja/Nein: War {name} in der Schule ein Streber?', q: 'War {name} in der Schule ein Streber?', o: 'Ja\nNein', majority: true },
+    { label: 'Karaoke: Welcher Song als Nächstes?', q: 'Welcher Song soll als Nächstes laufen? 🎤', o: '{songs}' },
     { label: 'Wer würde eher … auf dem Tisch tanzen?', q: 'Wer würde eher auf dem Tisch tanzen? 💃', o: '{gaeste}' },
     { label: 'Wer würde eher … eine Weltreise machen?', q: 'Wer würde eher spontan eine Weltreise machen? ✈️', o: '{gaeste}' },
     { label: 'Wer würde eher … beim Karaoke nicht aufhören?', q: 'Wer würde eher das Karaoke-Mikro nie wieder hergeben? 🎤', o: '{gaeste}' },
@@ -800,6 +979,8 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   Core.store.set('spiele_sets', sets);
   let photos = Core.store.get('spiele_photos', []);
   let lists = Object.assign({ wheel: WHEEL_TASKS }, Core.lists());
+  // Erweiterungen aus regie-extras.js docken hier an
+  const hooks = { input: [], state: [], render: [], init: [] };
 
   function saveAll(){
     Core.store.set('spiele_host', H);
@@ -821,36 +1002,42 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   }
 
   function playersSorted(){
-    return Object.entries(H.players).map(([id, p]) => ({ id, name: p.name, score: p.score || 0 }))
+    return Object.entries(H.players).map(([id, p]) => ({ id, name: p.name, score: p.score || 0, table: p.table || null }))
       .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   }
   function playerName(pid){ return (H.players[pid] && H.players[pid].name) || 'Jemand'; }
 
   // ================= Veröffentlichen =================
   let conn = null, pubT = null, lastPub = 0;
-  const VIEW_NAMES = { lobby: 'Startbild', quiz: 'Quiz', buzzer: 'Song-Buzzer', vote: 'Abstimmung', wall: 'Grüße-Wand', wheel: 'Glücksrad', tap: 'Jubel-Duell', cloud: 'Wortwolke', timer: 'Timer', slide: 'Ansage', scores: 'Rangliste' };
+  const VIEW_NAMES = { lobby: 'Startbild', quiz: 'Quiz', buzzer: 'Song-Buzzer', vote: 'Abstimmung', wall: 'Grüße-Wand', wheel: 'Glücksrad', tap: 'Handy-Duell', cloud: 'Wortwolke', timer: 'Timer', slide: 'Ansage', scores: 'Rangliste' };
 
+  function duelOf(t){ return Core.DUEL[(t && t.kind) || 'tap']; }
   function tapRows(){
-    const t = H.tap;
+    const t = H.tap, D = duelOf(t);
     return Object.entries(t.counts).map(([pid, n]) => ({ pid, name: playerName(pid), n, team: t.teams[pid] }))
-      .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+      .sort((a, b) => (D.better === 'high' ? b.n - a.n : a.n - b.n) || a.name.localeCompare(b.name));
   }
   function tapTotals(rows){
-    const tot = [0, 0];
-    rows.forEach(r => { if(r.team === 0 || r.team === 1) tot[r.team] += r.n; });
-    return tot;
+    const t = H.tap, D = duelOf(t);
+    const names = t.teamNames || TAP_TEAMS;
+    return names.map((_, i) => {
+      const vals = rows.filter(r => r.team === i).map(r => r.n);
+      if(!vals.length) return 0;
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return Math.round(D.agg === 'sum' ? sum : sum / vals.length);
+    });
   }
   function publicTap(){
     const t = H.tap;
     if(!t) return null;
     const now = Date.now(), rows = tapRows();
     return {
-      id: t.id, mode: t.mode, phase: t.phase, duration: t.duration,
+      id: t.id, kind: t.kind || 'tap', mode: t.mode, race: !!t.race, phase: t.phase, duration: t.duration,
       startIn: t.phase === 'run' ? t.startsAt - now : null,
       left: t.phase === 'run' ? Math.max(0, t.endsAt - now) : t.phase === 'ready' ? t.duration * 1000 : 0,
       top: rows.slice(0, 8).map(r => ({ pid: r.pid, name: r.name, n: r.n, team: r.team })),
-      totals: tapTotals(rows), teamNames: TAP_TEAMS, teams: t.teams,
-      points: t.points || {}, count: rows.length
+      totals: tapTotals(rows), teamNames: t.teamNames || TAP_TEAMS, teams: t.teams,
+      points: t.points || {}, winner: t.winner == null ? null : t.winner, count: rows.length
     };
   }
   function cloudWords(){
@@ -880,12 +1067,16 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
       left: z.phase === 'ask' && z.limit ? Math.max(0, z.askedAt + z.limit * 1000 - Date.now()) : null,
       answered: Object.keys(z.answers).length,
       excludeName: z.excludeName || null,
-      extra: z.extra || null
+      extra: z.extra || null,
+      puzzle: !!z.puzzle
     };
     if(z.phase === 'ask') o.answeredIds = Object.keys(z.answers);
     if(z.phase === 'reveal'){
       o.points = z.points;
-      if(z.type === 'mc'){
+      if(z.type === 'order'){
+        o.correctOrder = z.correctOrder;
+        o.fullRight = Object.values(z.answers).filter(a => a.v.every((x, i) => x === z.correctOrder[i])).length;
+      }else if(z.type === 'mc'){
         o.correct = z.correct;
         o.counts = z.options.map((_, i) => Object.values(z.answers).filter(a => a.v === i).length);
       }else{
@@ -899,7 +1090,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   }
   function publicState(){
     const b = H.buzzer, v = H.vote, t = H.timer;
-    return {
+    const st = {
       v: 1, ts: Date.now(),
       party: { name: settings.name, title: settings.title },
       code: H.code, bigQr: !!H.bigQr,
@@ -918,7 +1109,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
         counts: v.options.map((_, i) => Object.values(v.votes).filter(x => x === i).length),
         total: Object.keys(v.votes).length
       } : null,
-      wall: H.wall.slice(-40).map(w => ({ id: w.id, name: w.name, text: w.text, hasImg: w.hasImg, ts: w.ts })),
+      wall: H.wall.slice(-40).map(w => ({ id: w.id, name: w.name, text: w.text, hasImg: w.hasImg, hasVideo: w.hasVideo, ts: w.ts })),
       wheel: H.wheel ? { segments: H.wheel.segments, spin: H.wheel.spin } : null,
       tap: publicTap(),
       cloud: publicCloud(),
@@ -927,10 +1118,15 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
         kind: t.kind, title: t.title, desc: t.desc, duration: t.duration, running: t.running,
         left: t.running ? Math.max(0, t.endsAt - Date.now()) : t.left,
         performer: t.performer ? { pid: t.performer, name: playerName(t.performer) } : null,
-        secret: t.secret || null, tid: t.tid
+        secret: t.secret || null, tid: t.tid,
+        forbidden: t.forbidden || null, mode: t.mode || null, hidden: !!t.hidden
       } : null,
-      slide: H.slide
+      slide: H.slide,
+      tables: settings.tables || [],
+      wallMode: H.wallMode || 'slides'
     };
+    hooks.state.forEach(f => Object.assign(st, f()));
+    return st;
   }
   function pub(){
     saveAll();
@@ -947,6 +1143,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   // ================= Eingaben von den Handys =================
   const needSent = {};
   function onInput(name, d){
+    if(hooks.input.some(f => f(name, d))) return;
     if(name === 'join'){
       const nm = String(d.name || '').trim().slice(0, 30);
       if(!d.pid || !nm) return;
@@ -963,6 +1160,11 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
       if(z.excludeName && Core.nameKey(playerName(d.pid)) === Core.nameKey(z.excludeName)) return;
       let v = d.value;
       if(z.type === 'mc'){ v = parseInt(v, 10); if(!(v >= 0 && v < z.options.length)) return; }
+      else if(z.type === 'order'){
+        if(!Array.isArray(v) || v.length !== z.options.length) return;
+        v = v.map(x => parseInt(x, 10));
+        if(new Set(v).size !== v.length || v.some(x => !(x >= 0 && x < z.options.length))) return;
+      }
       else { v = parseFloat(String(v).replace(',', '.')); if(!isFinite(v)) return; }
       z.answers[d.pid] = { v, t: Date.now() - z.askedAt };
       pub();
@@ -986,26 +1188,37 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
         name: String(d.name || 'Gast').trim().slice(0, 30),
         text: String(d.text || '').trim().slice(0, 200),
         hasImg: !!d.hasImg,
+        hasVideo: !!d.hasVideo,
         ts: Date.now()
       };
-      if(!g.text && !g.hasImg) return;
+      if(!g.text && !g.hasImg && !g.hasVideo) return;
       if(settings.autoApprove){ H.wall.push(g); trimWall(); }
       else H.pending.push(g);
       pub();
     }else if(name === 'tap'){
       const t = H.tap, now = Date.now();
       if(!t || t.phase !== 'run' || d.id !== t.id || !H.players[d.pid]) return;
-      if(now < t.startsAt - 500 || now > t.endsAt + 2000) return;
-      // Mehr als ~16 Tipper pro Sekunde schafft niemand
-      const cap = Math.ceil(Math.max(0, Math.min(now, t.endsAt) - t.startsAt) / 1000 * 16) + 5;
-      const n = Math.min(parseInt(d.n, 10) || 0, cap);
-      if(n <= (t.counts[d.pid] || 0)) return;
+      if(now < t.startsAt - 500 || now > t.endsAt + 2500) return;
+      const D = duelOf(t);
+      let n = Number(d.n);
+      if(!isFinite(n)) return;
+      // Mehr als ~16 Tipper (8 Schüttler) pro Sekunde schafft niemand
+      if(D.rate) n = Math.min(Math.floor(n), Math.ceil(Math.max(0, Math.min(now, t.endsAt) - t.startsAt) / 1000 * D.rate) + 5);
+      if(D.max != null) n = Math.min(n, D.max);
+      if(D.min != null && n < D.min) return;
+      if(t.kind === 'balance') n = Math.min(n, t.duration * 1000);
+      const cur = t.counts[d.pid];
+      if(!D.latest && cur != null && (D.better === 'high' ? n <= cur : n >= cur)) return;
       if(t.mode === 'teams' && t.teams[d.pid] == null){
         const sizes = [0, 0];
         Object.values(t.teams).forEach(x => sizes[x]++);
         t.teams[d.pid] = sizes[0] <= sizes[1] ? 0 : 1;
       }
-      t.counts[d.pid] = n;
+      if(t.mode === 'tables' && t.teams[d.pid] == null){
+        const i = (t.teamNames || []).indexOf(H.players[d.pid].table);
+        if(i >= 0) t.teams[d.pid] = i;
+      }
+      t.counts[d.pid] = Math.round(n);
       pub();
     }else if(name === 'word'){
       const c = H.cloud;
@@ -1042,6 +1255,9 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
         cur = { type: 'est', text: parts[0].trim(), answerRaw: parts.slice(1).join('=').trim() };
         qs.push(cur); return;
       }
+      if(line.startsWith('>')){ cur = { type: 'order', text: line.slice(1).trim(), items: [] }; qs.push(cur); return; }
+      if(line[0] === '+' && cur && cur.type === 'order'){ cur.items.push(line.slice(1).trim()); return; }
+      if(/^\[puzzle\]$/i.test(line)){ if(cur) cur.puzzle = true; return; }
       if(/^\[foto:/i.test(line)){ if(cur) cur.img = line.replace(/^\[foto:\s*/i, '').replace(/\]\s*$/, '').trim(); return; }
       if((line[0] === '*' || line[0] === '-') && cur && cur.type === 'mc'){
         if(line[0] === '*') cur.correct = cur.options.length;
@@ -1050,7 +1266,9 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     });
     const valid = qs.filter(q => q.text && (q.type === 'est'
       ? q.answerRaw !== ''
-      : q.options.length >= 2 && q.options.length <= 4 && q.correct >= 0));
+      : q.type === 'order'
+        ? q.items.length >= 3 && q.items.length <= 6
+        : q.options.length >= 2 && q.options.length <= 4 && q.correct >= 0));
     return { title: title || 'Quiz', questions: valid, skipped: qs.length - valid.length };
   }
   function estAnswer(raw){
@@ -1067,24 +1285,32 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
 
   let quizTimer = null;
   function quizAsk(q, meta){
-    let options = q.options || [], correct = q.correct;
+    let options = q.options || [], correct = q.correct, correctOrder = null;
     if(q.type === 'mc'){
       const order = Core.shuffle(options.map((_, i) => i));
       options = order.map(i => q.options[i]);
       correct = order.indexOf(q.correct);
+    }else if(q.type === 'order'){
+      // Gemischt anzeigen; correctOrder = Antwort-Indizes in der richtigen Reihenfolge
+      let order = Core.shuffle(q.items.map((_, i) => i));
+      if(order.every((x, i) => x === i)) order = order.slice(1).concat(order[0]);
+      options = order.map(i => q.items[i]);
+      correctOrder = q.items.map((_, i) => order.indexOf(i));
     }
-    const limit = parseInt($('quizLimit').value, 10) || 0;
+    const limit = meta.limit != null ? meta.limit : parseInt($('quizLimit').value, 10) || 0;
+    H.stats = H.stats || {};
+    H.stats.questions = (H.stats.questions || 0) + 1;
     H.quiz = {
       qid: Core.uid('q_'), mode: meta.mode, title: meta.title, idx: meta.idx, total: meta.total,
-      phase: 'ask', type: q.type, text: q.text, options, correct,
-      answerRaw: q.answerRaw, img: q.img ? 'img:' + q.img : null,
+      phase: 'ask', type: q.type, text: sub(q.text), options: options.map(sub), correct, correctOrder, puzzle: !!q.puzzle,
+      answerRaw: q.answerRaw, img: q.imgId || (q.img ? 'img:' + q.img : null),
       askedAt: Date.now(), limit, answers: {}, points: {},
       excludeName: meta.excludeName || null, extra: meta.extra || null
     };
     H.view = 'quiz';
     clearTimeout(quizTimer);
     if(limit) quizTimer = setTimeout(() => { if(H.quiz && H.quiz.phase === 'ask' && H.quiz.qid === qidNow()) quizReveal(); }, limit * 1000 + 300);
-    if(H.quiz.img) Core.fileGet(H.quiz.img).then(d => { if(!d) toast('Foto „' + q.img + '“ fehlt – bitte hochladen.'); });
+    if(H.quiz.img) Core.fileGet(H.quiz.img).then(d => { if(!d) toast('Foto „' + (q.img || q.imgId) + '“ fehlt – bitte hochladen.'); });
     pub();
   }
   function qidNow(){ return H.quiz && H.quiz.qid; }
@@ -1099,6 +1325,15 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
       const lim = (z.limit || 20) * 1000;
       Object.entries(z.answers).forEach(([pid, a]) => {
         if(a.v === z.correct) z.points[pid] = 100 + Math.round(50 * Math.max(0, 1 - a.t / lim));
+      });
+    }else if(z.type === 'order'){
+      // Punkte für jede richtige Position, Tempo-Bonus nur bei ganz richtig
+      const lim = (z.limit || 30) * 1000, n = z.correctOrder.length;
+      Object.entries(z.answers).forEach(([pid, a]) => {
+        const right = a.v.filter((x, i) => x === z.correctOrder[i]).length;
+        let p = Math.round(100 * right / n);
+        if(right === n) p += Math.round(50 * Math.max(0, 1 - a.t / lim));
+        if(p > 0) z.points[pid] = p;
       });
     }else{
       z.answer = estAnswer(z.answerRaw);
@@ -1192,7 +1427,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     if(opts.length === 1 && opts[0] === '{gaeste}') opts = guestNames();
     opts = opts.slice(0, 12);
     if(!q || opts.length < 2){ toast('Bitte Frage und mindestens 2 Antworten eintragen.'); return; }
-    H.vote = { vid: Core.uid('v_'), question: sub(q), options: opts.map(sub), votes: {}, reveal: false };
+    H.vote = { vid: Core.uid('v_'), question: sub(q), options: opts.map(sub), votes: {}, reveal: false, majority: $('voteMajority').checked };
     H.view = 'vote';
     pub();
   }
@@ -1217,19 +1452,35 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   }
 
   // ================= Jubel-Duell =================
+  function tapDuration(kind){
+    let d = Math.max(5, Math.min(120, parseInt($('tapDuration').value, 10) || 15));
+    const D = Core.DUEL[kind];
+    if(D.minDur && d < D.minDur){ d = D.minDur; $('tapDuration').value = d; }
+    return d;
+  }
   function tapPrepare(){
-    const mode = $('tapMode').value;
-    const duration = Math.max(5, Math.min(60, parseInt($('tapDuration').value, 10) || 15));
+    const mode = $('tapMode').value, kind = $('tapKind').value;
     const teams = {};
+    let teamNames = TAP_TEAMS;
     if(mode === 'teams') Core.shuffle(Object.keys(H.players)).forEach((pid, i) => { teams[pid] = i % 2; });
-    H.tap = { id: Core.uid('tap_'), mode, duration, phase: 'ready', startsAt: 0, endsAt: 0, counts: {}, teams, points: {} };
+    if(mode === 'tables'){
+      teamNames = settings.tables || [];
+      if(teamNames.length < 2){ toast('Bitte zuerst unter „Einstellungen“ mindestens 2 Tische eintragen.'); return false; }
+      Object.entries(H.players).forEach(([pid, p]) => { const i = teamNames.indexOf(p.table); if(i >= 0) teams[pid] = i; });
+    }
+    H.tap = {
+      id: Core.uid('tap_'), kind, mode, duration: tapDuration(kind), race: $('tapRace').checked && (kind === 'tap' || kind === 'shake'),
+      phase: 'ready', startsAt: 0, endsAt: 0, counts: {}, teams, teamNames, points: {}
+    };
     H.view = 'tap';
     pub();
+    return true;
   }
   function tapStart(){
-    if(!H.tap || H.tap.phase !== 'ready' || H.tap.mode !== $('tapMode').value) tapPrepare();
+    if(!H.tap || H.tap.phase !== 'ready' || H.tap.mode !== $('tapMode').value || H.tap.kind !== $('tapKind').value){ if(!tapPrepare()) return; }
     const t = H.tap;
-    t.duration = Math.max(5, Math.min(60, parseInt($('tapDuration').value, 10) || 15));
+    t.duration = tapDuration(t.kind);
+    t.race = $('tapRace').checked && (t.kind === 'tap' || t.kind === 'shake');
     t.startsAt = Date.now() + 3500;
     t.endsAt = t.startsAt + t.duration * 1000;
     t.phase = 'run';
@@ -1240,18 +1491,26 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const t = H.tap;
     t.phase = 'done';
     t.points = {};
-    const rows = tapRows().filter(r => r.n > 0);
-    if(t.mode === 'teams'){
+    const D = duelOf(t);
+    const rows = tapRows().filter(r => D.better === 'low' || r.n > 0);
+    if(t.mode === 'teams' || t.mode === 'tables'){
       const tot = tapTotals(rows);
-      if(tot[0] !== tot[1]){
-        const win = tot[0] > tot[1] ? 0 : 1;
-        t.winner = win;
-        rows.filter(r => r.team === win).forEach(r => { t.points[r.pid] = 50; });
+      const active = tot.map((v, i) => ({ v, i })).filter(x => rows.some(r => r.team === x.i));
+      active.sort((a, b) => D.better === 'high' ? b.v - a.v : a.v - b.v);
+      if(active.length && (active.length === 1 || active[0].v !== active[1].v)){
+        t.winner = active[0].i;
+        rows.filter(r => r.team === t.winner).forEach(r => { t.points[r.pid] = 50; });
       }else t.winner = null;
     }else{
       [100, 60, 30].forEach((p, i) => { if(rows[i]) t.points[rows[i].pid] = p; });
     }
     Object.entries(t.points).forEach(([pid, p]) => { if(H.players[pid]) H.players[pid].score = (H.players[pid].score || 0) + p; });
+    // Rekorde für den Rückblick
+    if(rows[0]){
+      H.records = H.records || {};
+      const rec = H.records[t.kind || 'tap'];
+      if(!rec || (D.better === 'high' ? rows[0].n > rec.v : rows[0].n < rec.v)) H.records[t.kind || 'tap'] = { name: rows[0].name, v: rows[0].n };
+    }
     pub();
   }
   setInterval(() => {
@@ -1282,18 +1541,37 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const t = { tid: Core.uid('t_'), kind, duration, running: false, left: duration * 1000, endsAt: 0, title: '', desc: '', performer: null, secret: null };
     if(kind === 'free'){
       t.title = $('timerTitle').value.trim() || 'Countdown';
+    }else if(kind === 'dancestop'){
+      // Die echte Dauer bleibt geheim: irgendwo zwischen der Hälfte und der eingestellten Zeit
+      t.title = 'Tanz-Stopp!';
+      t.desc = 'Tanzen, bis die Musik stoppt – wer sich dann noch bewegt, ist raus!';
+      t.hidden = true;
+      t.left = Math.round(duration * (0.4 + Math.random() * 0.6)) * 1000;
+      t.duration = t.left / 1000;
     }else if(kind === 'challenge'){
       const raw = $('timerItem').value || '';
       const [title, desc] = raw.split('|').map(s => (s || '').trim());
       if(!title){ toast('Bitte eine Challenge auswählen.'); return false; }
       t.title = sub(title); t.desc = sub(desc || '');
     }else{
-      const term = $('timerItem').value;
+      let term = $('timerItem').value;
+      t.src = term;
       const pid = $('timerPerformer').value;
       if(!term){ toast('Bitte einen Begriff auswählen.'); return false; }
       if(!pid || !H.players[pid]){ toast('Bitte auswählen, wer dran ist.'); return false; }
-      t.title = kind === 'pantomime' ? 'Pantomime' : 'Montagsmaler';
-      t.desc = kind === 'pantomime' ? 'Darstellen ohne Worte – alle raten!' : 'Zeichnen ohne Worte und Buchstaben – alle raten!';
+      const TEXT = {
+        pantomime: ['Pantomime', 'Darstellen ohne Worte – alle raten!'],
+        drawing: ['Montagsmaler', 'Zeichnen ohne Worte und Buchstaben – alle raten!'],
+        whoami: ['Wer bin ich?', 'Stell Ja/Nein-Fragen, bis du weißt, wer du bist!'],
+        tabu: ['Tabu', 'Erklären, ohne die verbotenen Wörter zu sagen!'],
+        activity: ['Activity', 'Zeichnen, darstellen oder erklären – alle raten!']
+      };
+      t.title = TEXT[kind][0]; t.desc = TEXT[kind][1];
+      if(kind === 'tabu'){
+        const [w, bad] = term.split('|').map(s => (s || '').trim());
+        term = w; t.forbidden = (bad || '').split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if(kind === 'activity'){ t.mode = term.split(':')[0]; term = term.split(':').slice(1).join(':'); }
       t.performer = pid;
       t.secret = sub(term);
     }
@@ -1346,6 +1624,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     $('linkBeamer').href = 'beamer.html#c=' + H.code;
     $('linkPlay').href = Core.joinPath(H.code);
     $('bigQr').textContent = H.bigQr ? '✕ Großen QR-Code ausblenden' : '🔳 QR-Code groß einblenden';
+    hooks.render.forEach(f => f());
   }
 
   function renderQuiz(){
@@ -1365,6 +1644,8 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
         const win = i === z.correct;
         return `<div class="bar${win ? ' win' : ''}"><i style="width:${pct}%"></i><span>${'ABCD'[i]}: ${esc(o)} ${win ? '✓' : ''} · ${c}</span></div>`;
       }).join('') + '</div>';
+    }else if(z.type === 'order'){
+      h += '<div>Richtige Reihenfolge: ' + z.correctOrder.map((i, k) => (k + 1) + '. ' + esc(z.options[i])).join(' · ') + '</div>';
     }else{
       h += `<div>Lösung: <b>${esc(String(z.answerRaw))}</b>${String(z.answerRaw).toLowerCase() === 'tage' ? ' (' + (estAnswer('tage') ?? 'Geburtstag fehlt') + ')' : ''}</div>`;
     }
@@ -1408,7 +1689,8 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const item = (g, actions) => `
       <div class="item" data-id="${esc(g.id)}">
         ${g.hasImg ? `<img data-img="${esc(g.id)}" alt="">` : ''}
-        <div class="grow"><b>${esc(g.name)}</b><br><span class="muted">${esc(g.text) || '(nur Foto)'}</span></div>
+        ${g.hasVideo ? '<div style="font-size:2rem;">🎥</div>' : ''}
+        <div class="grow"><b>${esc(g.name)}</b><br><span class="muted">${esc(g.text) || (g.hasVideo ? '(nur Video)' : '(nur Foto)')}</span></div>
         ${actions}
       </div>`;
     const pSig = H.pending.map(g => g.id).join(',');
@@ -1441,18 +1723,23 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     let state = t.phase === 'ready' ? '⏸ bereit, noch nicht gestartet'
       : t.phase === 'done' ? '🏁 vorbei, Punkte vergeben'
       : now < t.startsAt ? '⏳ Countdown läuft' : '👏 läuft · noch ' + Math.ceil(Math.max(0, t.endsAt - now) / 1000) + ' s';
-    let h = `<div class="muted">${state}${H.view !== 'tap' ? ' · <b>nicht auf dem Beamer</b>' : ''}</div>`;
-    if(t.mode === 'teams'){
+    const D = duelOf(t), names = t.teamNames || TAP_TEAMS, kind = t.kind || 'tap';
+    let h = `<div class="muted">${D.icon} ${esc(D.name)} · ${state}${H.view !== 'tap' ? ' · <b>nicht auf dem Beamer</b>' : ''}</div>`;
+    if(t.mode === 'teams' || t.mode === 'tables'){
       const tot = tapTotals(rows);
-      h += `<div class="big">${esc(TAP_TEAMS[0])}: ${tot[0]} · ${esc(TAP_TEAMS[1])}: ${tot[1]}</div>`;
+      h += `<div class="big">${names.map((n, i) => esc(n) + ': ' + Core.fmtDuel(kind, tot[i])).join(' · ')}</div>`;
       if(t.phase === 'ready'){
-        [0, 1].forEach(i => {
-          const names = Object.entries(t.teams).filter(([, x]) => x === i).map(([pid]) => playerName(pid));
-          h += `<div class="muted">${esc(TAP_TEAMS[i])}: ${names.map(esc).join(', ') || '–'}</div>`;
+        names.forEach((n, i) => {
+          const members = Object.entries(t.teams).filter(([, x]) => x === i).map(([pid]) => playerName(pid));
+          h += `<div class="muted">${esc(n)}: ${members.map(esc).join(', ') || '–'}</div>`;
         });
       }
     }
-    h += '<div class="bars">' + rows.slice(0, 10).map(r => `<div class="bar${t.points && t.points[r.pid] ? ' win' : ''}"><i style="width:${rows[0].n ? r.n / rows[0].n * 100 : 0}%"></i><span>${t.mode === 'teams' ? (r.team === 0 ? '🔴 ' : '🔵 ') : ''}${esc(r.name)} · ${r.n}${t.points && t.points[r.pid] ? ' · +' + t.points[r.pid] : ''}</span></div>`).join('') + '</div>';
+    const best = rows.length ? Math.max(...rows.map(r => r.n)) : 0;
+    h += '<div class="bars">' + rows.slice(0, 12).map(r => {
+      const w = D.better === 'high' ? (best ? r.n / best : 0) : (r.n ? rows[0].n / r.n : 0);
+      return `<div class="bar${t.points && t.points[r.pid] ? ' win' : ''}"><i style="width:${w * 100}%"></i><span>${r.team != null && names[r.team] ? esc(names[r.team]) + ' · ' : ''}${esc(r.name)} · ${Core.fmtDuel(kind, r.n)}${t.points && t.points[r.pid] ? ' · +' + t.points[r.pid] : ''}</span></div>`;
+    }).join('') + '</div>';
     $('tapLive').innerHTML = h;
   }
 
@@ -1477,7 +1764,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const left = t.running ? Math.max(0, t.endsAt - Date.now()) : t.left;
     $('timerLive').innerHTML = `<div class="muted">${t.running ? '▶ läuft' : (left <= 0 ? '⏰ Zeit ist um' : '⏸ angehalten')}${H.view !== 'timer' ? ' · <b>nicht auf dem Beamer</b>' : ''}</div>
       <div class="big">${esc(t.title)} · ${fmtTime(left)}</div>
-      ${t.secret ? `<div>Begriff: <b>${esc(t.secret)}</b> · nur für ${esc(playerName(t.performer))} sichtbar</div>` : (t.desc ? `<div class="muted">${esc(t.desc)}</div>` : '')}`;
+      ${t.secret ? `<div>Begriff: <b>${esc(t.secret)}</b>${t.forbidden ? ' · verboten: ' + esc(t.forbidden.join(', ')) : ''} · ${t.kind === 'whoami' ? 'sichtbar für alle außer ' : 'nur sichtbar für '}${esc(playerName(t.performer))}</div>` : (t.desc ? `<div class="muted">${esc(t.desc)}</div>` : '')}`;
   }
 
   function renderPlayers(){
@@ -1582,6 +1869,28 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     quizGo(H.quizSet.idx + 1);
   });
   $('quizPrev').addEventListener('click', () => { if(H.quizSet) quizGo(H.quizSet.idx - 1); });
+  // Wettrechnen: jedes Mal 10 neue Aufgaben, falsche Antworten liegen knapp daneben
+  $('quizMath').addEventListener('click', () => {
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    let text = '# Kopfrechnen\n// Wird bei jedem Klick auf „Kopfrechen-Runde erzeugen“ neu gemischt.\n';
+    for(let i = 0; i < 10; i++){
+      const op = ['+', '−', '×', '×', '+'][i % 5];
+      let a, b, res;
+      if(op === '+'){ a = r(12, 89); b = r(12, 89); res = a + b; }
+      else if(op === '−'){ a = r(40, 99); b = r(11, a - 5); res = a - b; }
+      else { a = r(3, 12); b = r(4, 15); res = a * b; }
+      const wrong = Core.shuffle([res + 1, res - 1, res + 10, res - 10, res + 2, res - 2].filter(x => x > 0)).slice(0, 3);
+      text += `\n? Wie viel ist ${a} ${op} ${b}?\n* ${res}\n` + wrong.map(w => '- ' + w).join('\n') + '\n';
+    }
+    let s = sets.find(x => x.id === 'rechnen');
+    if(s) s.text = text; else sets.push(s = { id: 'rechnen', text });
+    Core.store.set('spiele_sets', sets);
+    renderSetSelect();
+    $('setSelect').value = 'rechnen';
+    loadSetEditor();
+    $('quizLimit').value = '15';
+    toast('10 neue Aufgaben – mit „▶ Quiz starten“ geht es los.');
+  });
   $('quizEnd').addEventListener('click', () => {
     if(H.quiz && H.quiz.phase === 'ask') quizReveal();
     H.view = 'scores'; pub();
@@ -1659,13 +1968,38 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   $('votePreset').addEventListener('change', () => {
     const p = VOTE_PRESETS[$('votePreset').value];
     $('voteQuestion').value = sub(p.q);
-    $('voteOptions').value = p.o === '{gaeste}' ? guestNames().join('\n') : sub(p.o);
+    $('voteOptions').value = p.o === '{gaeste}' ? guestNames().join('\n') : p.o === '{songs}' ? wishSongs().join('\n') : sub(p.o);
+    $('voteMajority').checked = !!p.majority;
   });
   $('voteGuests').addEventListener('click', () => { $('voteOptions').value = guestNames().join('\n'); });
   $('voteStart').addEventListener('click', voteStart);
   $('voteReveal').addEventListener('click', () => {
     if(!H.vote){ toast('Es läuft keine Abstimmung.'); return; }
-    H.vote.reveal = true; H.view = 'vote'; pub();
+    const v = H.vote;
+    if(!v.reveal && v.majority){
+      const counts = v.options.map((_, i) => Object.values(v.votes).filter(x => x === i).length);
+      const max = Math.max(0, ...counts);
+      // Nur bei eindeutiger Mehrheit
+      if(max > 0 && counts.filter(c => c === max).length === 1){
+        const win = counts.indexOf(max);
+        Object.entries(v.votes).forEach(([pid, x]) => { if(x === win && H.players[pid]) H.players[pid].score = (H.players[pid].score || 0) + 50; });
+        toast(max + ' Leute bekommen +50 für die Mehrheit.');
+      }
+    }
+    v.reveal = true; H.view = 'vote'; pub();
+  });
+  function wishSongs(){
+    const seen = new Set();
+    return Core.shuffle(wishes.filter(t => t && t.title)).filter(t => {
+      const k = normSong(t.title) + '|' + normSong(t.artist);
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    }).slice(0, 4).map(t => t.title + ' – ' + t.artist);
+  }
+  $('voteSongs').addEventListener('click', () => {
+    const s = wishSongs();
+    if(s.length < 2){ toast('Noch zu wenige Wünsche in der Wunschliste.'); return; }
+    $('voteOptions').value = s.join('\n');
   });
 
   // Grüße
@@ -1694,7 +2028,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     if(!conn) return;
     let n = 0;
     for(const g of H.wall){
-      if(!g.hasImg) continue;
+      if(!g.hasImg && !g.hasVideo) continue;
       const d = await Core.fileGet(g.id);
       if(d){ await conn.sendFile(g.id, d); n++; }
     }
@@ -1706,6 +2040,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const v = $('wheelPreset').value;
     if(v === 'tasks') $('wheelSegments').value = lists.wheel;
     else if(v === 'guests') $('wheelSegments').value = guestNames().slice(0, 16).join('\n');
+    else if(v === 'wop') $('wheelSegments').value = lists.wop;
   }
   $('wheelPreset').addEventListener('change', wheelPreset);
   $('wheelSegments').addEventListener('input', () => {
@@ -1743,14 +2078,24 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
   $('reactionsOn').addEventListener('change', () => { H.reactions = $('reactionsOn').checked; pub(); });
 
   // Timer
+  function timerItems(kind){
+    if(kind !== 'activity') return listItems(kind);
+    return listItems('drawing').map(x => 'Zeichnen:' + x)
+      .concat(listItems('pantomime').map(x => 'Darstellen:' + x))
+      .concat(listItems('tabu').map(x => 'Erklären:' + x.split('|')[0].trim()));
+  }
   function fillTimerItems(){
     const kind = $('timerKind').value;
-    $('timerPickWrap').classList.toggle('hidden', kind === 'free');
+    const noPick = kind === 'free' || kind === 'dancestop';
+    $('timerPickWrap').classList.toggle('hidden', noPick);
     $('timerFreeWrap').classList.toggle('hidden', kind !== 'free');
-    $('timerPerformerWrap').classList.toggle('hidden', kind === 'challenge' || kind === 'free');
-    if(kind === 'free') return;
-    const items = listItems(kind);
-    $('timerItem').innerHTML = items.map(it => `<option value="${esc(it)}">${esc(it.split('|')[0].trim())}</option>`).join('');
+    $('timerPerformerWrap').classList.toggle('hidden', kind === 'challenge' || noPick);
+    if(noPick) return;
+    const icon = { Zeichnen: '✏️ ', Darstellen: '🎭 ', 'Erklären': '🗣️ ' };
+    $('timerItem').innerHTML = Core.shuffle(timerItems(kind)).map(it => {
+      const label = kind === 'activity' ? icon[it.split(':')[0]] + it.split(':').slice(1).join(':') : it.split('|')[0].trim();
+      return `<option value="${esc(it)}">${esc(label)}</option>`;
+    }).join('');
   }
   $('timerKind').addEventListener('change', () => {
     fillTimerItems();
@@ -1774,12 +2119,13 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const t = H.timer, kind = $('timerKind').value;
     if(!t || t.kind !== kind) return true;
     if(kind === 'free') return t.title !== ($('timerTitle').value.trim() || 'Countdown');
+    if(kind === 'dancestop') return false;
     if(kind === 'challenge') return t.title !== sub(($('timerItem').value || '').split('|')[0].trim());
-    return t.secret !== sub($('timerItem').value) || t.performer !== $('timerPerformer').value;
+    return t.src !== $('timerItem').value || t.performer !== $('timerPerformer').value;
   }
   $('timerPause').addEventListener('click', timerPause);
   $('timerReset').addEventListener('click', timerReset);
-  ['challenge', 'pantomime', 'drawing'].forEach(k => {
+  ['challenge', 'pantomime', 'drawing', 'whoami', 'tabu'].forEach(k => {
     const el = $('list' + k[0].toUpperCase() + k.slice(1));
     el.value = lists[k];
     el.addEventListener('input', () => {
@@ -1897,9 +2243,43 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     $('cloudPreset').dispatchEvent(new Event('change'));
     $('slidePreset').value = '1';
     $('slidePreset').dispatchEvent(new Event('change'));
+    hooks.init.forEach(f => f());
     render();
     connectAbly();
   }
+
+  // Schnittstelle für regie-extras.js
+  const API = {
+    get H(){ return H; }, get settings(){ return settings; }, get lists(){ return lists; }, get conn(){ return conn; },
+    get wishes(){ return wishes; }, get photos(){ return photos; },
+    hooks, VIEW_NAMES, $, esc, sub, toast, pub, saveAll, playerName, playersSorted, guestNames, quizAsk, thumb,
+    saveLists(){ Core.store.set('spiele_lists', lists); },
+    addPoints(pid, p){ if(H.players[pid] && p){ H.players[pid].score = (H.players[pid].score || 0) + p; } },
+    // Neuen Reiter vor „Rangliste“ einfügen
+    addTab(id, label, html){
+      const before = document.querySelector('nav button[data-tab="scores"]');
+      const b = document.createElement('button');
+      b.dataset.tab = id; b.innerHTML = label;
+      before.parentNode.insertBefore(b, before);
+      const sec = document.createElement('section');
+      sec.className = 'tab'; sec.dataset.tab = id; sec.innerHTML = html;
+      document.querySelector('section.tab[data-tab="scores"]').before(sec);
+    },
+    // Karte in einen bestehenden Reiter einfügen
+    addCard(tab, html){
+      const sec = document.querySelector('section.tab[data-tab="' + tab + '"]');
+      const d = document.createElement('div');
+      d.className = 'card'; d.innerHTML = html;
+      sec.appendChild(d);
+      return d;
+    },
+    startVote(question, options, extra){
+      H.vote = Object.assign({ vid: Core.uid('v_'), question, options: options.slice(0, 12), votes: {}, reveal: false }, extra || {});
+      H.view = 'vote';
+      pub();
+    }
+  };
+  (window.RegieExtras || []).forEach(f => f(API, Core));
 
   // Code-Sperre
   const digits = Array.from(document.querySelectorAll('.code-digit'));

@@ -110,6 +110,7 @@
       <a href="#begriffe">🎭 Pantomime &amp; Montagsmaler</a>
       <a href="#challenges">⏱️ 60-Sekunden-Challenges</a>
       <a href="#playback">🎤 Playback-Show</a>
+      <a href="#urkunden">🏆 Urkunden</a>
     </div>
   </div>
 
@@ -237,10 +238,26 @@
     </div>
     <div class="pages" id="pagesPlayback"></div>
   </section>
+
+  <section class="block" id="urkunden">
+    <div class="card">
+      <h2>🏆 Urkunden</h2>
+      <p class="hint">Für die Sieger des Abends und die Rekorde aus den Handy-Duellen. Die Punkte kommen aus der Regie – also auf demselben Gerät öffnen, auf dem die Regie läuft, und kurz vor dem Drucken „Aktualisieren“ tippen.</p>
+      <div class="controls">
+        <label class="field">Plätze<input type="number" id="certTop" value="3" min="1" max="60"></label>
+        <label class="field" style="flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="certRecords" checked> Rekord-Urkunden</label>
+        <label class="field" style="flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="certAll"> Teilnahme-Urkunde für alle</label>
+        <button class="btn" id="certReload">🔄 Aktualisieren</button>
+        <button class="btn primary" data-print="urkunden">🖨️ Drucken</button>
+        <span class="muted" id="certInfo" style="font-size:0.85rem;"></span>
+      </div>
+    </div>
+    <div class="pages" id="pagesUrkunden"></div>
+  </section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="spiele-core.js"></script>
+<script src="spiele-core.js?v=20261217"></script>
 <script>
 (function(){
   const Core = window.SpieleCore;
@@ -480,9 +497,40 @@ Zauberwürfel`;
     $('pagesPlayback').innerHTML = chunk(cards, 4).map(p => sheet(`<div class="grid" style="grid-template-columns:1fr 1fr;">${p.join('')}</div>`)).join('');
   }
 
+  function renderUrkunden(){
+    const H = Core.store.get('spiele_host', {}) || {};
+    const players = Object.values(H.players || {}).map(p => ({ name: p.name, score: p.score || 0 }))
+      .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    const top = num('certTop', 1, 60);
+    const today = new Date().toLocaleDateString('de-DE');
+    const cert = (icon, title, who, line, small) => sheet(`<div style="border:4mm double #e0245e; border-radius:6mm; height:270mm; box-sizing:border-box; padding:16mm 14mm; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <div style="font-size:64pt; line-height:1;">${icon}</div>
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:64pt; color:#e0245e; line-height:1; margin-top:6mm;">Urkunde</div>
+      <div style="font-size:15pt; color:#555; margin-top:3mm;">${esc(title)}</div>
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:56pt; line-height:1; margin:14mm 0 4mm; border-bottom:1px solid #999; padding:0 10mm 3mm;">${esc(who)}</div>
+      <div style="font-size:16pt; max-width:150mm; line-height:1.4;">${line}</div>
+      <div style="font-size:11pt; color:#777; margin-top:auto;">${esc(small)}</div></div>`);
+    const pages = [];
+    const ev = name() + ' wird 60 · ' + today;
+    players.slice(0, top).forEach((p, i) => pages.push(cert(['🥇', '🥈', '🥉'][i] || '🏅', 'Party-Spiele zum 60. Geburtstag von ' + name(), p.name,
+      `belegt mit <b>${p.score} Punkten</b> den <b>${i + 1}. Platz</b>${i === 0 ? ' und ist Champion des Abends!' : '.'}`, ev)));
+    if($('certRecords').checked){
+      Object.entries(H.records || {}).forEach(([k, r]) => {
+        const D = Core.DUEL[k];
+        if(D && r && r.name) pages.push(cert(D.icon, 'Rekord: ' + D.name, r.name, `hat den Rekord des Abends aufgestellt: <b>${esc(Core.fmtDuel(k, r.v))}</b>`, ev));
+      });
+    }
+    if($('certAll').checked) players.slice(top).forEach(p => pages.push(cert('🎉', 'Dankeschön!', p.name, `hat mit ${p.score} Punkten bei den Party-Spielen mitgefeiert. Schön, dass du da warst!`, ev)));
+    $('certInfo').textContent = players.length ? players.length + ' Mitspieler · ' + pages.length + ' Urkunden' : '⚠ Keine Punkte auf diesem Gerät gefunden';
+    $('pagesUrkunden').innerHTML = pages.join('') || '';
+  }
+  ['certTop', 'certRecords', 'certAll'].forEach(id => $(id).addEventListener('input', renderUrkunden));
+  ['certRecords', 'certAll'].forEach(id => $(id).addEventListener('change', renderUrkunden));
+  $('certReload').addEventListener('click', renderUrkunden);
+
   function renderAll(){
     renderAushang(); renderBingo(); renderGruende(); renderZeitkapsel(); renderSchaetzglas();
-    renderSack(); renderJaNein(); renderBegriffe(); renderChallenges(); renderPlayback();
+    renderSack(); renderJaNein(); renderBegriffe(); renderChallenges(); renderPlayback(); renderUrkunden();
   }
 
   $('bingoShuffle').addEventListener('click', () => {
