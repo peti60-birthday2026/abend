@@ -1384,7 +1384,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     const sameWishers = new Set(valid.filter(x => normSong(x.title) + '|' + normSong(x.artist) === key).map(x => Core.nameKey(x.guestName)));
     const correctName = t.guestName.trim();
     const others = Core.shuffle(names.filter(n => !sameWishers.has(Core.nameKey(n)))).slice(0, 3);
-    quizAsk({ type: 'mc', text: `Wer hat sich „${t.title}“ von ${t.artist} gewünscht?`, options: [correctName].concat(others), correct: 0 },
+    quizAsk({ type: 'mc', text: `Wer hat sich „${t.title}“${t.artist ? ' von ' + t.artist : ''} gewünscht?`, options: [correctName].concat(others), correct: 0 },
       { mode: 'wish', title: 'Wessen Wunsch?', idx: H.wishUsed.length - 1, total: valid.length, excludeName: correctName, extra: { title: t.title, artist: t.artist } });
   }
 
@@ -1994,7 +1994,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
       const k = normSong(t.title) + '|' + normSong(t.artist);
       if(seen.has(k)) return false;
       seen.add(k); return true;
-    }).slice(0, 4).map(t => t.title + ' – ' + t.artist);
+    }).slice(0, 4).map(t => t.title + (t.artist ? ' – ' + t.artist : ''));
   }
   $('voteSongs').addEventListener('click', () => {
     const s = wishSongs();
