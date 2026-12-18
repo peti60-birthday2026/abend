@@ -7,7 +7,7 @@
     spiele-geburtstag-2026:CODE:files  Fotos, in Stücke zerlegt (Ably erlaubt max. 64 KB pro Nachricht)
 */
 (function(){
-  const ABLY_KEY = "IUC-Ig.qxmWMQ:chvGoEpWoIoa1DjOt7o2TM5FLzKUhlJqAJTGXAY8ECs";
+  const ABLY_KEY = "eyBDxQ.hVtoeA:0wQ02MY9RLzWXomlGv8MJjyYdFAw30eXm0zcWWCXuwA";
   const BASE = "spiele-geburtstag-2026";
   const CHUNK = 45000;
   const SPOTIFY_CLIENT_ID = "365cb06d341543258f7c0a8103d64e6c";
