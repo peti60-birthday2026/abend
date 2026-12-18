@@ -10,7 +10,7 @@
   const ABLY_KEY = "IUC-Ig.qxmWMQ:chvGoEpWoIoa1DjOt7o2TM5FLzKUhlJqAJTGXAY8ECs";
   const BASE = "spiele-geburtstag-2026";
   const CHUNK = 45000;
-  const SPOTIFY_CLIENT_ID = "53f488e8f4cd4d788404de1ff4b9e95c";
+  const SPOTIFY_CLIENT_ID = "365cb06d341543258f7c0a8103d64e6c";
 
   const Core = {};
   Core.WISH_CHANNEL = "playlist-geburtstag-2026";
