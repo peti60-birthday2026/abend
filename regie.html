@@ -1368,6 +1368,7 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
 
   // ================= Wessen Wunsch? =================
   let wishes = [];
+  const wishRemoved = new Set(); // in der Admin-Ansicht entfernte Wünsche
   function normSong(s){ return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function wishNext(){
     const valid = wishes.filter(t => t && t.title && t.guestName);
@@ -2222,7 +2223,10 @@ Erzählt, wie er/sie {name} kennengelernt hat`;
     if(window.WunschSync){
       WunschSync(conn.ably, Core.WISH_CHANNEL, {
         onEvent(name, data){
-          if(name === 'new-track' && !wishes.some(t => t.id === data.id)) wishes.push(data);
+          if(name === 'admin-action' && data.type === 'remove-track'){
+            wishRemoved.add(data.trackId);
+            for(let i = wishes.length - 1; i >= 0; i--) if(wishes[i].id === data.trackId) wishes.splice(i, 1);
+          }else if(name === 'new-track' && !wishRemoved.has(data.id) && !wishes.some(t => t.id === data.id)) wishes.push(data);
           const guests = new Set(wishes.map(t => Core.nameKey(t.guestName))).size;
           $('wishInfo').textContent = wishes.length + ' Wünsche von ' + guests + ' Gästen geladen.';
         },
